@@ -44,7 +44,7 @@ if ($productoSeleccionado) {
     </div>
 
     <section class="relative z-10 max-w-2xl mx-auto">
-        <form action="admin/actions/crear_consulta_acc.php" method="POST"
+        <form action="actions/crear_consulta_acc.php" method="POST"
             class="bg-white/80 backdrop-blur-md rounded-3xl p-6 md:p-8 border border-slate-200/80 shadow-sm flex flex-col gap-5 hover:shadow-md transition-all">
 
             <?php if ($id): ?>

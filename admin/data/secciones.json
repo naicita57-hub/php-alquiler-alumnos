@@ -167,6 +167,20 @@
         "inMenu": false
     },
     {
+        "vinculo": "login",
+        "texto": "Inicio de sesión",
+        "title": "Iniciar sesión", 
+        "inMenu": true,
+        "acceso": "invitado"
+    },
+    {
+        "vinculo": "logout",
+        "texto": "Cerrar sesión",
+        "title": "Cerrar sesión", 
+        "inMenu": true,
+        "acceso": "logueado"
+    },
+    {
         "vinculo": "404",
         "texto": "Error 404",
         "title": "Página no encontrada",

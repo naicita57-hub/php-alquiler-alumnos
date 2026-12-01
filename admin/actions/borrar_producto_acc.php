@@ -1,5 +1,6 @@
 <?php
 require_once ("../../functions/autoload.php");
+Autenticacion::verify_admin('../index.php?p=login');
 
 $id = $_GET['id'] ?? FALSE;
 

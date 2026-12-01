@@ -1,5 +1,5 @@
 <?php
-require_once("../../functions/autoload.php");
+require_once("../functions/autoload.php");
 
 $postData   = $_POST;
 $idProducto = !empty($postData['id_producto']) ? (int) $postData['id_producto'] : null;
@@ -37,5 +37,5 @@ if ($producto) {
 
 $resumen['comentario'] = $postData['comentario'];
 
-header('Location: ../../index.php?' . http_build_query($resumen));
+header('Location: ../index.php?' . http_build_query($resumen));
 exit();

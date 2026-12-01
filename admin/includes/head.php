@@ -18,6 +18,10 @@ foreach ($secciones as $value) {
         $title_seccion = $value->getTitle();
     }
 }
+
+if (!in_array($vista, ['login', '404'])) {
+    Autenticacion::verify_admin();
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
