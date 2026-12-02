@@ -15,7 +15,7 @@
         "vinculo": "contacto",
         "texto": "Contacto",
         "title": "Contacto", 
-        "inMenu": false
+        "inMenu": true
     },
     {
         "vinculo": "detalle",
@@ -32,9 +32,30 @@
     {
         "vinculo": "alumnas",
         "texto": "Alumnas",
-        "title": "Datos del Alumnas", 
+        "title": "Datos de las Alumnas", 
         "inMenu": true
-    }, 
+    },
+    {
+        "vinculo": "login",
+        "texto": "Inicio de sesión",
+        "title": "Iniciar sesión", 
+        "inMenu": true,
+        "acceso": "invitado"
+    },
+    {
+        "vinculo": "signup",
+        "texto": "Registrarse",
+        "title": "Registrarse", 
+        "inMenu": true,
+        "acceso": "invitado"
+    },
+    {
+        "vinculo": "logout",
+        "texto": "Cerrar sesión",
+        "title": "Cerrar sesión", 
+        "inMenu": true,
+        "acceso": "logueado"
+    },
     {
         "vinculo": "404",
         "texto": "Error 404",

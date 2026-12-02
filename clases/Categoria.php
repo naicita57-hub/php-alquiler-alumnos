@@ -3,6 +3,7 @@ class Categoria
 {
     private $id;	
     private $nombre;	
+    private $imagen;
   
 
     public function getId()

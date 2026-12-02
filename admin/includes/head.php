@@ -1,5 +1,4 @@
 <?php
-require_once "../includes/funciones.php";
 require_once "../functions/autoload.php";
 
 $secciones_validas = Secciones::secciones_validas();
@@ -19,6 +18,10 @@ foreach ($secciones as $value) {
         $title_seccion = $value->getTitle();
     }
 }
+
+if (!in_array($vista, ['login', '404'])) {
+    Autenticacion::verify_admin();
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -28,11 +31,12 @@ foreach ($secciones as $value) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>DV x Día - <?= $title_seccion; ?></title>
+    <title>DV x Día - <?= $title_seccion; ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Alata&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="../../assets/css/estilos.css">
+    <link rel="stylesheet" href="../assets/css/estilos.css">
 </head>
 
 <body>
