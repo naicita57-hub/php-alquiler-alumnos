@@ -30,6 +30,12 @@
         "inMenu": true
     },
     {
+        "vinculo": "alquiler",
+        "texto": "Alquileres",
+        "title": "Alquileres",
+        "inMenu": true
+    },
+    {
         "vinculo": "editar_consulta",
         "texto": "Editar consulta",
         "title": "Editar consulta",
