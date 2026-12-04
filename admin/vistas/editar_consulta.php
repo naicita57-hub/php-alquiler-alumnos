@@ -12,7 +12,7 @@ $motivos = Motivo::todosMotivos();
 $productos = Producto::catalogo_completo();
 ?>
 
-<?= Alerta::get_alertas(); ?>
+<?= ?>
 
 <section class="py-8">
     <div class="max-w-3xl mx-auto p-6 bg-gradient-to-b from-white to-indigo-50/60 rounded-3xl border border-slate-200 shadow-md">

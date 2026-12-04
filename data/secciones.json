@@ -2,64 +2,83 @@
     {
         "vinculo": "inicio",
         "texto": "Inicio",
-        "title": "Alquiler de Equipos para estudiantes", 
+        "title": "Alquiler de Equipos para estudiantes",
         "inMenu": true
     },
     {
         "vinculo": "productos",
         "texto": "Productos",
-        "title": "Catálogo de Insumos", 
+        "title": "Catálogo de Insumos",
         "inMenu": true
     },
     {
         "vinculo": "contacto",
         "texto": "Contacto",
-        "title": "Contacto", 
+        "title": "Contacto",
         "inMenu": true
     },
     {
         "vinculo": "detalle",
         "texto": "Detalle",
-        "title": "Detalle", 
+        "title": "Detalle",
         "inMenu": false
     },
     {
         "vinculo": "enviado",
         "texto": "Formulario Enviado",
-        "title": "Formulario enviado con éxito", 
+        "title": "Formulario enviado con éxito",
         "inMenu": false
     },
     {
         "vinculo": "alumnas",
         "texto": "Alumnas",
-        "title": "Datos de las Alumnas", 
+        "title": "Datos de las Alumnas",
         "inMenu": true
     },
     {
         "vinculo": "login",
         "texto": "Inicio de sesión",
-        "title": "Iniciar sesión", 
+        "title": "Iniciar sesión",
         "inMenu": true,
         "acceso": "invitado"
     },
     {
         "vinculo": "signup",
         "texto": "Registrarse",
-        "title": "Registrarse", 
+        "title": "Registrarse",
         "inMenu": true,
         "acceso": "invitado"
     },
     {
         "vinculo": "logout",
         "texto": "Cerrar sesión",
-        "title": "Cerrar sesión", 
+        "title": "Cerrar sesión",
+        "inMenu": true,
+        "acceso": "logueado"
+    },
+    {
+        "vinculo": "carrito",
+        "texto": "Carrito",
+        "title": "Mi carrito",
+        "inMenu": true
+    },
+    {
+        "vinculo": "checkout",
+        "texto": "Checkout",
+        "title": "Confirmar pedido",
+        "inMenu": false
+    },
+    {
+        "vinculo": "mis_alquileres",
+        "texto": "Mis alquileres",
+        "title": "Mis alquileres",
         "inMenu": true,
         "acceso": "logueado"
     },
     {
         "vinculo": "404",
         "texto": "Error 404",
-        "title": "Página no encontrada", 
+        "title": "Página no encontrada",
         "inMenu": false
     }
 ]

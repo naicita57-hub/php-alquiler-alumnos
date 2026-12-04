@@ -85,6 +85,13 @@ $producto = $id ? Producto::get_x_id((int)$id) : null;
                                 </svg>
                                 <span>Consultar disponibilidad</span>
                             </a>
+                          <form action="actions/add_item_acc.php" method="post" class="form-agregar-carrito">
+                         <input type="hidden" name="id_producto" value="<?= $producto->getId(); ?>">
+                            <input type="number" name="cantidad" value="1" min="1" max="<?= $producto->getStock(); ?>" class="w-16 border rounded p-1 text-center">
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-sm transition-colors cursor-pointer">
+                             Agregar al carrito
+                            </button>
+                            </form>
                         </div>
                     </div>
                 </div>

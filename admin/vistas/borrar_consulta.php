@@ -9,7 +9,7 @@ if (!$consulta) {
 }
 ?>
 
-<?= Alerta::get_alertas(); ?>
+<?= ?>
 
 <section class="py-8">
     <div class="max-w-xl mx-auto p-6 bg-gradient-to-b from-white to-rose-50/40 rounded-3xl border border-slate-200 shadow-md">
