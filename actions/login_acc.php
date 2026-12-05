@@ -1,5 +1,5 @@
 <?php
-require_once "../../functions/autoload.php";
+require_once "../functions/autoload.php";
 
 $email    = trim($_POST['email'] ?? '');
 $password = $_POST['password'] ?? '';
