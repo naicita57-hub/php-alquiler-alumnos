@@ -20,7 +20,10 @@ try {
     header('Location: ../index.php?p=checkout');
 } catch (Exception $e) {
     Alerta::add_alerta('warning', $e->getMessage());
-    header('Location: ../index.php?p=productos&open_cart=1');
-
+    header('Location: ../index.php?p=checkout');
+} catch (Exception $e) {
+    Alerta::add_alerta('warning', $e->getMessage());
+    header('Location: ../index.php?p=checkout');
+    exit;
 }
 exit;

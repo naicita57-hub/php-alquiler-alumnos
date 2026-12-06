@@ -17,6 +17,11 @@ class Alquiler
     public const ESTADO_INICIAL = self::PENDIENTE;
 
     public const ESTADOS_ACTIVOS = [self::PENDIENTE, self::RESERVADO, self::EN_USO];
+    
+    public ?string $fecha_devolucion_real = null;
+    public float $recargo = 0.0;
+
+
 
     public const ESTADOS = [
         self::PENDIENTE => ['texto' => 'Pendiente', 'color' => 'bg-amber-100 text-amber-700',     'hex' => '#f59e0b'],
@@ -132,11 +137,13 @@ class Alquiler
     public static function get_x_usuario(int $idUsuario): array
     {
         $conexion = (new Conexion())->getDB();
-        $PDOStatement = $conexion->prepare("SELECT * FROM alquiler WHERE id_usuario = ? ORDER BY fecha_pedido DESC");
+        $PDOStatement = $conexion->prepare("SELECT * FROM alquiler WHERE id_usuario = ? ORDER BY fecha_retiro ASC");
         $PDOStatement->setFetchMode(PDO::FETCH_CLASS, self::class);
         $PDOStatement->execute([$idUsuario]);
         return $PDOStatement->fetchAll();
     }
+  
+
 
     /** Productos de un alquiler (para mostrar el detalle) */
     public static function get_detalle(int $idAlquiler): array

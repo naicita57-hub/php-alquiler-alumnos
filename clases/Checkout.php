@@ -52,7 +52,7 @@ class Checkout
 
                 $libres = (int) $p['stock'] - Alquiler::unidades_reservadas($conexion, (int) $idProducto, $retiro, $devolucion);
                 if ($cantidad > $libres) {
-                    throw new Exception("No hay disponibilidad de \"{$p['nombre']}\" para esas fechas (quedan " . max($libres, 0) . ").");
+                    throw new Exception("No estaá disponible \"{$p['nombre']}\" para esas fechas ");
                 }
 
                 $lineas[] = ['id' => (int) $idProducto, 'precio' => (float) $p['precio'], 'cantidad' => (int) $cantidad];
