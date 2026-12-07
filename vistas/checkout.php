@@ -1,5 +1,4 @@
 <?php
-// 1. Verificación de sesión e insumos en el carrito
 Autenticacion::verify();
 
 $lineas   = Carrito::detalle();
@@ -16,21 +15,23 @@ $usuario = $_SESSION['loggedIn'];
 
 <div class="py-12 max-w-5xl mx-auto px-4 sm:px-6">
 
-    <div class="mb-10 border-b border-slate-200/80 pb-6">
-        <h2 class="text-3xl font-bold tracking-tight text-slate-900">Confirmación de alquiler</h2>
-        <p class="text-slate-500 text-sm mt-1 font-normal">Revisá el detalle de tu solicitud y confirmá las fechas de retiro y devolución.</p>
+   
+    <div class="mb-8 border-b border-slate-200/80 pb-6">
+        <h2 class="text-3xl font-bold tracking-tight text-slate-900">Confirmación de Alquiler</h2>
+        <p class="text-slate-500 text-sm mt-1">Ajustá las fechas de retiro y devolución específicas de ser necesario</p>
     </div>
 
     <form action="actions/checkout_acc.php" method="POST" class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-8 shadow-sm space-y-8">
+        <!-- equipos con su respectivas fechasss -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-8">
             
-          
+            <!-- Solicitante -->
             <div class="space-y-3">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">1. Solicitante</h3>
-                <div class="bg-slate-50/70 border border-slate-100 rounded-xl p-4 flex flex-wrap justify-between items-center gap-2">
+                <div class="bg-slate-50/70 border border-slate-100 rounded-xl p-4 flex justify-between items-center gap-2">
                     <div>
-                        <span class="text-xs text-slate-400 block font-normal">Alumno </span>
+                        <span class="text-xs text-slate-400 block">Alumno / Docente</span>
                         <strong class="text-slate-800 text-sm font-semibold"><?= htmlspecialchars($usuario['nombre'] . ' ' . $usuario['apellido']); ?></strong>
                     </div>
                     <span class="text-xs text-slate-500 font-medium bg-white px-3 py-1 rounded-lg border border-slate-200/60">
@@ -39,104 +40,120 @@ $usuario = $_SESSION['loggedIn'];
                 </div>
             </div>
 
-            <!-- fechas -->
-            <div class="space-y-4 pt-2">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">2. Período de reserva</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                        <label for="fecha_retiro" class="block text-xs font-medium text-slate-700 mb-1.5">Fecha de Retiro *</label>
-                        <input 
-                            type="date" 
-                            id="fecha_retiro"
-                            name="fecha_retiro" 
-                            min="<?= date('Y-m-d'); ?>"
-                            value="<?= date('Y-m-d'); ?>"
-                            required 
-                            class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition-all font-medium"
-                        >
-                    </div>
-                    <div>
-                        <label for="fecha_devolucion" class="block text-xs font-medium text-slate-700 mb-1.5">Fecha de Devolución *</label>
-                        <input 
-                            type="date" 
-                            id="fecha_devolucion"
-                            name="fecha_devolucion" 
-                            min="<?= date('Y-m-d', strtotime('+1 day')); ?>"
-                            value="<?= date('Y-m-d', strtotime('+1 day')); ?>"
-                            required 
-                            class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition-all font-medium"
-                        >
-                    </div>
-                </div>
-                <p class="text-[12px] text-slate-400 font-normal">
-                    * El retiro y devolución se realiza en el departamento de alumnos.
-                </p>
-            </div>
+            <!-- equipos por item -->
+            <article class="space-y-4 pt-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">2. Fechas por Equipo</h3>
+                
+                <div class="space-y-6 divide-y divide-slate-100">
+                    <?php foreach ($lineas as $idProd => $l): $p = $l['producto']; ?>
+                        <?php 
+                            $fRetiro = $l['fecha_retiro'] ?? date('Y-m-d');
+                            $fDevol  = $l['fecha_devolucion'] ?? date('Y-m-d', strtotime('+1 day'));
+                        ?>
+                        <div class="pt-4 first:pt-0 space-y-3">
+                            
+                            <div class="flex items-center justify-between gap-4">
+                                <div class="flex items-center gap-3">
+                                    <img src="assets/imagenes/<?= htmlspecialchars($p->getImagen()); ?>" alt="<?= htmlspecialchars($p->getNombre()); ?>" class="w-12 h-12 object-contain bg-slate-50 border border-slate-200/60 rounded-xl p-1.5">
+                                    <div>
+                                        <h4 class="font-semibold text-slate-800 text-sm"><?= htmlspecialchars($p->getNombre()); ?></h4>
+                                        <p class="text-xs text-slate-400">
+                                            Cantidad: <strong class="text-slate-700"><?= (int)$l['cantidad']; ?></strong> | 
+                                            $<?= number_format($p->getPrecio(), 0, ',', '.'); ?> / día
+                                        </p>
+                                    </div>
+                                </div>
 
-            <!-- resumen equipos -->
-            <div class="space-y-4 pt-4 border-t border-slate-100">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">3. Equipos Seleccionados</h3>
-                <div class="divide-y divide-slate-100">
-                    <?php foreach ($lineas as $l): $p = $l['producto']; ?>
-                        <div class="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
-                            <div class="flex items-center gap-4">
-                                <img src="assets/imagenes/<?= htmlspecialchars($p->getImagen()); ?>" alt="<?= htmlspecialchars($p->getNombre()); ?>" class="w-12 h-12 object-contain bg-slate-50 border border-slate-200/60 rounded-xl p-1.5">
-                                <div>
-                                    <h4 class="font-semibold text-slate-800 text-sm"><?= htmlspecialchars($p->getNombre()); ?></h4>
-                                    <p class="text-xs text-slate-400 font-normal">Cantidad: <strong class="text-slate-600 font-medium"><?= (int)$l['cantidad']; ?></strong></p>
+                               
+                                <div class="flex items-center gap-3">
+                                    <span class="text-xs font-semibold text-slate-700" id="subtotal_<?= $idProd; ?>">
+                                        --
+                                    </span>
+                                    <button
+                                        type="submit"
+                                        formaction="actions/remove_item_acc.php?return_to=checkout"
+                                        formmethod="POST"
+                                        formnovalidate
+                                        name="id_producto"
+                                        value="<?= $p->getId(); ?>"
+                                        class="text-xs font-semibold text-rose-600 hover:text-rose-700"
+                                        aria-label="Quitar <?= htmlspecialchars($p->getNombre()); ?> del pedido"
+                                    >
+                                        Quitar
+                                    </button>
                                 </div>
                             </div>
-                            <span class="text-xs font-semibold text-slate-600">
-                                $<?= number_format($l['subtotal_dia'], 0, ',', '.'); ?> <span class="text-[10px] text-slate-400 font-normal">/día</span>
-                            </span>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50/80 p-3.5 rounded-xl border border-slate-200/60">
+                                <div>
+                                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Fecha Retiro</label>
+                                    <input 
+                                        type="date" 
+                                        name="fechas[<?= $p->getId(); ?>][retiro]" 
+                                        value="<?= htmlspecialchars($fRetiro); ?>"
+                                        min="<?= date('Y-m-d'); ?>"
+                                        required
+                                        class="input-fecha-retiro w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 font-medium outline-none focus:border-slate-800"
+                                        data-id="<?= $idProd; ?>"
+                                        data-precio="<?= (float)$p->getPrecio(); ?>"
+                                        data-cantidad="<?= (int)$l['cantidad']; ?>"
+                                    >
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Fecha Devolución</label>
+                                    <input 
+                                        type="date" 
+                                        name="fechas[<?= $p->getId(); ?>][devolucion]" 
+                                        value="<?= htmlspecialchars($fDevol); ?>"
+                                        min="<?= date('Y-m-d', strtotime('+1 day')); ?>"
+                                        required
+                                        class="input-fecha-devolucion w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 font-medium outline-none focus:border-slate-800"
+                                        data-id="<?= $idProd; ?>"
+                                        data-precio="<?= (float)$p->getPrecio(); ?>"
+                                        data-cantidad="<?= (int)$l['cantidad']; ?>"
+                                    >
+                                </div>
+                            </div>
+
                         </div>
                     <?php endforeach; ?>
                 </div>
-            </div>
+            </article>
 
         </div>
 
-        <!-- resumen para pago? -->
+        <!-- resumen -->
         <div class="lg:col-span-5">
-            <div class="bg-slate-50/80 border border-slate-200/90 rounded-2xl p-7 space-y-7 sticky top-24">
+            <div class="bg-slate-50/80 border border-slate-200/90 rounded-2xl p-7 space-y-6 sticky top-24">
                 
-                <div class="border-b border-slate-200/80 pb-4">
-                    <h3 class="text-base font-bold text-slate-900 tracking-tight">Resumen de la reserva</h3>
-                    <span class="text-xs text-slate-400 font-normal">Total según cantidad de días</span>
+                <div class="border-b border-slate-200/80 pb-3">
+                    <h3 class="text-base font-bold text-slate-900">Resumen del Pedido</h3>
+                    <span class="text-xs text-slate-400">Total acumulado de todos los equipos</span>
                 </div>
 
-                <div class="space-y-4 text-xs">
+                <div class="space-y-3 text-xs">
                     <div class="flex justify-between items-center text-slate-600">
-                        <span class="font-normal">Tarifa diaria total:</span>
-                        <span class="font-semibold text-slate-800">$<?= number_format($totalDia, 0, ',', '.'); ?></span>
-                    </div>
-
-                    <div class="flex justify-between items-center text-slate-600">
-                        <span class="font-normal">Duración del alquiler:</span>
-                        <span id="diasCalculados" class="font-semibold text-slate-800">1 día</span>
+                        <span>Equipos a alquilar:</span>
+                        <strong class="text-slate-800 font-semibold"><?= count($lineas); ?></strong>
                     </div>
 
                     <div class="border-t border-slate-200/80 pt-4 flex justify-between items-baseline">
-                        <div>
-                            <span class="text-slate-900 font-bold text-sm block">Total estimado</span>
-                        </div>
-                        <span id="montoTotal" class="text-3xl font-extrabold text-slate-900 tracking-tight">
-                            $<?= number_format($totalDia, 0, ',', '.'); ?>
-                        </span>
+                        <span class="text-slate-900 font-bold text-sm">Total Estimado</span>
+                        <span id="montoTotalCheckout" class="text-3xl font-extrabold text-slate-900">$0</span>
                     </div>
                 </div>
-                <div class="space-y-3 pt-2">
-                    <button 
-                        type="submit" 
-                        class="w-full bg-pink-600 hover:bg-pink-700 active:bg-pink-800 text-white font-semibold py-3.5 px-6 rounded-xl text-sm transition-all shadow-sm cursor-pointer text-center block"
-                    >
-                        Confirmar Alquiler
-                    </button>
 
-                    <a href="index.php?p=productos" class="block text-center text-xs font-medium text-slate-400 hover:text-slate-700 transition-colors py-1">
-                        ← Volver al catálogo
-                    </a>
-                </div>
+                <button 
+                    type="submit"
+                    id="btnConfirmarAlquiler"
+                    class="w-full bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white font-semibold py-3.5 px-6 rounded-xl text-sm transition-all shadow-sm cursor-pointer"
+                >
+                    Confirmar Alquiler
+                </button>
+
+                <a href="index.php?p=productos" class="block text-center text-xs font-medium text-slate-400 hover:text-slate-700 transition-colors">
+                    ← Volver al catálogo
+                </a>
 
             </div>
         </div>
@@ -145,33 +162,105 @@ $usuario = $_SESSION['loggedIn'];
 
 </div>
 
-<!-- Script para calcular total dinámico según las fechas seleccionadas -->
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    const inputRetiro = document.getElementById('fecha_retiro');
-    const inputDevolucion = document.getElementById('fecha_devolucion');
-    const txtDias = document.getElementById('diasCalculados');
-    const txtTotal = document.getElementById('montoTotal');
-    const precioXDia = <?= (float)$totalDia; ?>;
+    const btnSubmit = document.getElementById('btnConfirmarAlquiler');
 
-    function recalcular() {
-        const f1 = new Date(inputRetiro.value);
-        const f2 = new Date(inputDevolucion.value);
+    function recalcularTodo() {
+        let totalGeneral = 0;
+        let hayError     = false;
 
-        if (f1 && f2 && f2 > f1) {
+        const inputsRetiro = document.querySelectorAll('.input-fecha-retiro');
+
+        inputsRetiro.forEach(inputR => {
+            const id       = inputR.dataset.id;
+            const precio   = parseFloat(inputR.dataset.precio);
+            const cantidad = parseInt(inputR.dataset.cantidad);
+            const inputD   = document.querySelector(`.input-fecha-devolucion[data-id="${id}"]`);
+            const elemSub  = document.getElementById(`subtotal_${id}`);
+
+            if (!inputD) return;
+
+            // limpiar 
+            inputR.classList.remove('border-rose-500', 'ring-1', 'ring-rose-500');
+            inputD.classList.remove('border-rose-500', 'ring-1', 'ring-rose-500');
+
+            const f1  = new Date(inputR.value + 'T00:00:00');
+            const f2  = new Date(inputD.value + 'T00:00:00');
+            const hoy = new Date();
+            hoy.setHours(0, 0, 0, 0);
+
+
+            // antes al dia de hoy
+            if (f1 < hoy) {
+                hayError = true;
+                inputR.classList.add('border-rose-500', 'ring-1', 'ring-rose-500');
+                if (elemSub) {
+                    elemSub.innerHTML = `<span class="text-rose-600 font-bold text-xs"> El retiro no puede ser antes de hoy </span>`;
+                }
+                return;
+            }
+
+            // fecha devolucion no puede ser igual o anterior q la de retiro 
+            if (f2 <= f1) {
+                 hayError = true;
+            inputD.classList.add('border-rose-500', 'ring-1', 'ring-rose-500');
+                if (elemSub) {
+                    const esMismoDia = f2.getTime() === f1.getTime();
+                    elemSub.innerHTML = esMismoDia
+                        ? `<span class="text-rose-600 font-bold text-xs">La devolución debe ser por lo menos un día después del retiro</span>`
+                        : `<span class="text-rose-600 font-bold text-xs">La devolución no puede ser anterior al retiro</span>`;
+                }
+                return;
+}
+
+            // calculo de los dias
             const diffTime = Math.abs(f2 - f1);
-            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-            
-            txtDias.textContent = diffDays + (diffDays === 1 ? ' día' : ' días');
-            const total = diffDays * precioXDia;
-            txtTotal.textContent = '$' + total.toLocaleString('es-AR');
-        } else {
-            txtDias.textContent = '1 día';
-            txtTotal.textContent = '$' + precioXDia.toLocaleString('es-AR');
+            const dias     = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+
+            // si excede 15 dias 
+            if (dias > 15) {
+                hayError = true;
+                inputD.classList.add('border-rose-500', 'ring-1', 'ring-rose-500');
+                if (elemSub) {
+                    elemSub.innerHTML = `<span class="text-rose-600 font-bold text-xs">⚠️ Máximo 15 días (${dias} d)</span>`;
+                }
+                return;
+            }
+
+            // si todo okay 
+            const subtotal = precio * cantidad * dias;
+            totalGeneral += subtotal;
+
+            if (elemSub) {
+                elemSub.innerHTML = `<span class="text-slate-700 font-semibold">$${subtotal.toLocaleString('es-AR')} (${dias} d)</span>`;
+            }
+        });
+
+        // 2. Actualizamos el total general acumulado
+        const elemTotal = document.getElementById('montoTotalCheckout');
+        if (elemTotal) {
+            elemTotal.textContent = `$${totalGeneral.toLocaleString('es-AR')}`;
+        }
+
+        // 3. Habilitamos o deshabilitamos el botón de confirmación
+        if (btnSubmit) {
+            if (hayError) {
+                btnSubmit.disabled = true;
+                btnSubmit.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                btnSubmit.disabled = false;
+                btnSubmit.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
         }
     }
 
-    inputRetiro?.addEventListener('change', recalcular);
-    inputDevolucion?.addEventListener('change', recalcular);
+    // Escuchamos cambios en cualquier input de fecha
+    document.querySelectorAll('.input-fecha-retiro, .input-fecha-devolucion').forEach(inp => {
+        inp.addEventListener('change', recalcularTodo);
+    });
+
+    // Ejecución inicial al cargar la pantalla
+    recalcularTodo();
 });
 </script>
