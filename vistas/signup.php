@@ -2,6 +2,7 @@
 $input = "w-full bg-white/50 border border-slate-300 text-slate-700 text-sm rounded-xl p-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all";
 $label = "text-[11px] font-bold uppercase tracking-wider text-slate-600";
 ?>
+
 <div class="bg-formas-container py-10 container-pad">
     <div class="formas-coloridas">
         <div class="forma-luz luz-roja"></div>
@@ -10,8 +11,6 @@ $label = "text-[11px] font-bold uppercase tracking-wider text-slate-600";
     </div>
 
     <section class="relative z-10 max-w-md mx-auto">
-        <?= Alerta::get_alertas(); ?>
-
         <form action="actions/signup_acc.php" method="POST"
             class="bg-white/80 backdrop-blur-md rounded-3xl p-6 md:p-8 border border-slate-200/80 shadow-sm flex flex-col gap-5">
 

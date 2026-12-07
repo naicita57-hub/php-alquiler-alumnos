@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 01, 2026 at 06:32 PM
+-- Generation Time: Dec 07, 2026 at 11:13 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -32,10 +32,21 @@ USE `xdia`;
 CREATE TABLE `alquiler` (
   `id` int(10) UNSIGNED NOT NULL,
   `id_usuario` int(10) UNSIGNED NOT NULL,
-  `fecha_alquiler` datetime NOT NULL,
+  `fecha_retiro` date NOT NULL,
+  `fecha_devolucion` date NOT NULL,
+  `fecha_devolucion_real` date DEFAULT NULL,
+  `fecha_pedido` datetime NOT NULL DEFAULT current_timestamp(),
   `monto_total` decimal(10,2) UNSIGNED NOT NULL,
-  `estado` tinyint(1) NOT NULL
+  `estado` tinyint(3) UNSIGNED NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `alquiler`
+--
+
+INSERT INTO `alquiler` (`id`, `id_usuario`, `fecha_retiro`, `fecha_devolucion`, `fecha_devolucion_real`, `fecha_pedido`, `monto_total`, `estado`) VALUES
+(3, 1, '2026-12-07', '2026-12-15', NULL, '2026-12-07 18:28:02', 112500.00, 1),
+(4, 1, '2026-12-07', '2026-12-28', NULL, '2026-12-07 19:10:37', 248200.00, 1);
 
 -- --------------------------------------------------------
 
@@ -107,15 +118,6 @@ CREATE TABLE `consultas` (
   `fecha_creacion` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Dumping data for table `consultas`
---
-
-INSERT INTO `consultas` (`id`, `nombre`, `apellido`, `email`, `telefono`, `id_producto`, `id_motivo`, `comentario`, `fecha_creacion`) VALUES
-(1, 'Andrea', 'dasdasd', 'andrea.portillo@davinci.edu.ar', '1122334444', NULL, 4, 'dfsdfsdfsdf', '2026-11-25 19:09:30'),
-(2, 'Andrea', 'Portillo', 'andrea.portillo@davinci.edu.ar', '1122334444', 2, 1, '¡Hola! Quisiera consultar la disponibilidad del equipo \'Kit 2 Fresneles GODOX\' para alquilar proximamente.', '2026-11-25 19:11:58'),
-(3, 'vegetta', 'dasdasd', 'asdasdad@ejemplo.com', '1122334444', NULL, 1, 'qweqwe', '2026-12-01 12:19:19');
-
 -- --------------------------------------------------------
 
 --
@@ -127,8 +129,20 @@ CREATE TABLE `detalle_alquiler` (
   `id_alquiler` int(10) UNSIGNED NOT NULL,
   `id_producto` int(10) UNSIGNED NOT NULL,
   `precio` decimal(10,2) NOT NULL,
-  `cantidad` tinyint(3) UNSIGNED NOT NULL
+  `cantidad` tinyint(3) UNSIGNED NOT NULL,
+  `fecha_retiro` date NOT NULL,
+  `fecha_devolucion` date NOT NULL,
+  `fecha_devolucion_real` date DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `detalle_alquiler`
+--
+
+INSERT INTO `detalle_alquiler` (`id`, `id_alquiler`, `id_producto`, `precio`, `cantidad`, `fecha_retiro`, `fecha_devolucion`, `fecha_devolucion_real`) VALUES
+(4, 3, 1, 12500.00, 1, '2026-12-07', '2026-12-15', NULL),
+(5, 4, 2, 9800.00, 1, '2026-12-07', '2026-12-15', NULL),
+(6, 4, 12, 20000.00, 1, '2026-12-21', '2026-12-28', NULL);
 
 -- --------------------------------------------------------
 
@@ -361,7 +375,8 @@ CREATE TABLE `usuario_x_carrera` (
 --
 ALTER TABLE `alquiler`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `id_usuario` (`id_usuario`);
+  ADD KEY `id_usuario` (`id_usuario`),
+  ADD KEY `idx_fechas` (`fecha_retiro`,`fecha_devolucion`);
 
 --
 -- Indexes for table `carreras`
@@ -448,19 +463,19 @@ ALTER TABLE `usuario_x_carrera`
 -- AUTO_INCREMENT for table `alquiler`
 --
 ALTER TABLE `alquiler`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `carreras`
 --
 ALTER TABLE `carreras`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `categorias`
 --
 ALTER TABLE `categorias`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT for table `consultas`
@@ -472,7 +487,7 @@ ALTER TABLE `consultas`
 -- AUTO_INCREMENT for table `detalle_alquiler`
 --
 ALTER TABLE `detalle_alquiler`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `motivo`
@@ -484,19 +499,19 @@ ALTER TABLE `motivo`
 -- AUTO_INCREMENT for table `producto`
 --
 ALTER TABLE `producto`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
 
 --
 -- AUTO_INCREMENT for table `producto_x_carrera`
 --
 ALTER TABLE `producto_x_carrera`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=51;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=61;
 
 --
 -- AUTO_INCREMENT for table `producto_x_categoria`
 --
 ALTER TABLE `producto_x_categoria`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=35;
 
 --
 -- AUTO_INCREMENT for table `usuarios`
@@ -515,6 +530,12 @@ ALTER TABLE `usuario_x_carrera`
 --
 
 --
+-- Constraints for table `alquiler`
+--
+ALTER TABLE `alquiler`
+  ADD CONSTRAINT `fk_alq_usuario` FOREIGN KEY (`id_usuario`) REFERENCES `usuarios` (`id`);
+
+--
 -- Constraints for table `consultas`
 --
 ALTER TABLE `consultas`
@@ -522,18 +543,25 @@ ALTER TABLE `consultas`
   ADD CONSTRAINT `consultas_ibfk_2` FOREIGN KEY (`id_motivo`) REFERENCES `motivo` (`id`);
 
 --
+-- Constraints for table `detalle_alquiler`
+--
+ALTER TABLE `detalle_alquiler`
+  ADD CONSTRAINT `fk_det_alq` FOREIGN KEY (`id_alquiler`) REFERENCES `alquiler` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_det_prod` FOREIGN KEY (`id_producto`) REFERENCES `producto` (`id`);
+
+--
 -- Constraints for table `producto_x_carrera`
 --
 ALTER TABLE `producto_x_carrera`
   ADD CONSTRAINT `producto_x_carrera_ibfk_1` FOREIGN KEY (`id_carrera`) REFERENCES `carreras` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `producto_x_carrera_ibfk_2` FOREIGN KEY (`id_producto`) REFERENCES `producto` (`id`) ON UPDATE CASCADE;
+  ADD CONSTRAINT `producto_x_carrera_ibfk_2` FOREIGN KEY (`id_producto`) REFERENCES `producto` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `producto_x_categoria`
 --
 ALTER TABLE `producto_x_categoria`
   ADD CONSTRAINT `producto_x_categoria_ibfk_1` FOREIGN KEY (`id_categoria`) REFERENCES `categorias` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `producto_x_categoria_ibfk_2` FOREIGN KEY (`id_producto`) REFERENCES `producto` (`id`) ON UPDATE CASCADE;
+  ADD CONSTRAINT `producto_x_categoria_ibfk_2` FOREIGN KEY (`id_producto`) REFERENCES `producto` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `usuarios`

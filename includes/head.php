@@ -18,6 +18,20 @@ foreach ($secciones as $value) {
         $title_seccion = $value->getTitle();
     }
 }
+
+foreach ($secciones as $value) {
+    if ($value->getVinculo() === $vista && $value->getAcceso() === 'logueado' && !Autenticacion::logueado()) {
+        $_SESSION['volver_a'] = 'index.php?' . http_build_query($_GET);
+        Alerta::add_alerta('warning', 'Iniciá sesión para continuar.');
+        header('Location: index.php?p=login');
+        exit;
+    }
+}
+if ($vista === 'checkout' && empty(Carrito::items())) {
+    Alerta::add_alerta('warning', 'Tu carrito está vacío.');
+    header('Location: index.php?p=productos');
+    exit;
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">

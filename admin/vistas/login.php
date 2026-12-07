@@ -3,7 +3,7 @@ $input = "w-full bg-white/50 border border-slate-300 text-slate-700 text-sm roun
 $label = "text-[11px] font-bold uppercase tracking-wider text-slate-600";
 ?>
 <section class="max-w-md mx-auto py-10">
-    <?= Alerta::get_alertas(); ?>
+    
 
     <form action="actions/login_acc.php" method="POST"
         class="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm flex flex-col gap-5">

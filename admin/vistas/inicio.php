@@ -1,5 +1,8 @@
 <?php
-$productos = Producto::catalogo_completo();
+$limite = 5;
+$todos = Producto::catalogo_completo();
+$productos = array_slice($todos, 0, $limite);
+$total = count($todos);
 ?>
 <section class="py-6">
 
@@ -20,7 +23,7 @@ $productos = Producto::catalogo_completo();
             </div>
 
             <div class="overflow-x-auto">
-                <div class="overflow-x-auto">
+                <div>
                     <table class="w-full border-collapse text-left text-slate-700">
                         <thead>
                             <tr class="border-b border-slate-200">
@@ -58,6 +61,14 @@ $productos = Producto::catalogo_completo();
                         </tbody>
                     </table>
                 </div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                <p class="text-sm text-slate-500">
+                    Mostrando <?= count($productos); ?> de <?= $total; ?> productos
+                </p>
+                <a href="index.php?p=productos" class="bg-indigo-50 text-indigo-600 font-semibold px-4 py-2 rounded-xl hover:bg-indigo-100 transition">
+                    Ver todos
+                </a>
             </div>
         </div>
 

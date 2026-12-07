@@ -23,13 +23,13 @@ class Checkout
         return $dias;
     }
 
-    public static function procesar(int $idUsuario, string $retiro, string $devolucion): int
+       public static function procesar(int $idUsuario, array $fechasPorProducto): int
     {
         $items = Carrito::items();
+        ksort($items);
         if (empty($items)) {
             throw new Exception('Tu carrito está vacío.');
         }
-        $dias = self::calcular_dias($retiro, $devolucion);
 
         $conexion = (new Conexion())->getDB();
         $conexion->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -37,11 +37,20 @@ class Checkout
         try {
             $conexion->beginTransaction();
 
+            $totalGeneral = 0;
             $lineas = [];
-            $totalPorDia = 0;
 
-            foreach ($items as $idProducto => $cantidad) {
-                // bloquea la fila hasta el commit: evita vender dos veces la última unidad
+            // recorriendo a cada uno 
+            foreach ($items as $idProducto => $item) {
+                $cant = is_array($item) ? (int)$item['cantidad'] : (int)$item;
+                
+                // Leer las fechas desde el form 
+                $retiro     = $fechasPorProducto[$idProducto]['retiro'] ?? '';
+                $devolucion = $fechasPorProducto[$idProducto]['devolucion'] ?? '';
+
+                $dias = self::calcular_dias($retiro, $devolucion);
+
+                // Bloqueo de concurrencia FOR UPDATE
                 $PDOStatement = $conexion->prepare("SELECT nombre, precio, stock FROM producto WHERE id = ? FOR UPDATE");
                 $PDOStatement->execute([$idProducto]);
                 $p = $PDOStatement->fetch(PDO::FETCH_ASSOC);
@@ -50,18 +59,31 @@ class Checkout
                     throw new Exception('Uno de los equipos del carrito ya no existe.');
                 }
 
-                $libres = (int) $p['stock'] - Alquiler::unidades_reservadas($conexion, (int) $idProducto, $retiro, $devolucion);
-                if ($cantidad > $libres) {
-                    throw new Exception("No hay disponibilidad de \"{$p['nombre']}\" para esas fechas (quedan " . max($libres, 0) . ").");
+                // validacion EXACTLY por las fechas y la cantidad disponible
+                $libres = (int)$p['stock'] - Alquiler::unidades_reservadas($conexion, (int)$idProducto, $retiro, $devolucion);
+                if ($cant > $libres) {
+                    throw new Exception("No hay stock disponible de \"{$p['nombre']}\" para el período {$retiro} al {$devolucion} (quedan " . max($libres, 0) . ").");
                 }
 
-                $lineas[] = ['id' => (int) $idProducto, 'precio' => (float) $p['precio'], 'cantidad' => (int) $cantidad];
-                $totalPorDia += $p['precio'] * $cantidad;
+                $subtotalItem = (float)$p['precio'] * $cant * $dias;
+                $totalGeneral += $subtotalItem;
+
+                $lineas[] = [
+                    'id'         => (int)$idProducto,
+                    'precio'     => (float)$p['precio'],
+                    'cantidad'   => $cant,
+                    'retiro'     => $retiro,
+                    'devolucion' => $devolucion
+                ];
             }
 
-            $idAlquiler = Alquiler::insert($conexion, $idUsuario, $retiro, $devolucion, $totalPorDia * $dias);
+            // rango del pedido 
+            $minRetiro = min(array_column($lineas, 'retiro'));
+            $maxDevol  = max(array_column($lineas, 'devolucion'));
+
+            $idAlquiler = Alquiler::insert($conexion, $idUsuario, $minRetiro, $maxDevol, $totalGeneral);
             foreach ($lineas as $l) {
-                Alquiler::insert_detalle($conexion, $idAlquiler, $l['id'], $l['precio'], $l['cantidad']);
+                Alquiler::insert_detalle($conexion, $idAlquiler, $l['id'], $l['precio'], $l['cantidad'], $l['retiro'], $l['devolucion']);
             }
 
             $conexion->commit();

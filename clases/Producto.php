@@ -317,80 +317,6 @@ class Producto
         return $producto;
     }
 
-    public static function catalogo_x_idcategoria(int $idCategoria): array
-    {
-        $conexion = (new Conexion())->getDB();
-        $query = "SELECT 
-                    p.id,
-                    p.nombre,
-                    p.descripcion,
-                    p.precio,
-                    p.stock,
-                    ROUND(p.precio / 1.21, 2) AS sin_iva,
-                    p.fecha_ingreso,
-                    p.imagen,
-                    GROUP_CONCAT(DISTINCT cat.id ORDER BY cat.id SEPARATOR ',') AS id_categoria,
-                    GROUP_CONCAT(DISTINCT cat.nombre ORDER BY cat.id SEPARATOR '||') AS nombre_categoria
-                  FROM producto AS p
-                  LEFT JOIN producto_x_categoria pxc ON p.id = pxc.id_producto
-                  LEFT JOIN categorias cat ON pxc.id_categoria = cat.id
-                  GROUP BY p.id
-                  HAVING FIND_IN_SET(:idCategoria, GROUP_CONCAT(cat.id)) > 0";
-
-        $PDOStatement = $conexion->prepare($query);
-        $PDOStatement->setFetchMode(PDO::FETCH_CLASS, self::class);
-        $PDOStatement->execute(['idCategoria' => $idCategoria]);
-
-        $productos = $PDOStatement->fetchAll();
-
-        foreach ($productos as $producto) {
-            $producto->setCategoria(
-                $producto->id_categoria,
-                $producto->nombre_categoria
-            );
-        }
-
-        return $productos;
-    }
-
-    public static function catalogo_x_idcarrera(int $idCarrera): array
-    {
-        $conexion = (new Conexion())->getDB();
-        $query = "SELECT 
-                    p.id,
-                    p.nombre,
-                    p.descripcion,
-                    p.precio,
-                    ROUND(p.precio / 1.21, 2) AS sin_iva,
-                    p.stock,
-                    p.fecha_ingreso,
-                    p.imagen,
-                    GROUP_CONCAT(DISTINCT cat.id ORDER BY cat.id SEPARATOR ',') AS id_categoria,
-                    GROUP_CONCAT(DISTINCT cat.nombre ORDER BY cat.id SEPARATOR '||') AS nombre_categoria
-                  FROM producto AS p
-                  LEFT JOIN producto_x_categoria pxc ON p.id = pxc.id_producto
-                  LEFT JOIN categorias cat ON pxc.id_categoria = cat.id
-                  LEFT JOIN producto_x_carrera pxcar ON p.id = pxcar.id_producto
-                  LEFT JOIN carreras car ON pxcar.id_carrera = car.id
-                  GROUP BY p.id, p.nombre, p.descripcion, p.precio, p.fecha_ingreso, p.imagen
-                  HAVING FIND_IN_SET(:idCarrera, GROUP_CONCAT(car.id)) > 0";
-
-        $PDOStatement = $conexion->prepare($query);
-        $PDOStatement->setFetchMode(PDO::FETCH_CLASS, self::class);
-        $PDOStatement->execute(['idCarrera' => $idCarrera]);
-
-        $productos = $PDOStatement->fetchAll();
-
-        foreach ($productos as $producto) {
-            $producto->setCategoria(
-                $producto->id_categoria,
-                $producto->nombre_categoria
-            );
-        }
-
-        return $productos;
-    }
-
     public static function insert(
         string $nombre,
         string $descripcion,
@@ -418,7 +344,6 @@ class Producto
 
         return (int) $conexion->lastInsertId();
     }
-
     public static function guardar_categoria(int $idProducto, int $idCategoria): void
     {
         $conexion = (new Conexion())->getDB();

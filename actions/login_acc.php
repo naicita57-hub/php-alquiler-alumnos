@@ -9,8 +9,11 @@ $nivel = Autenticacion::log_in($email, $password);
 if ($nivel === null) {
     header('Location: ../index.php?p=login');
 } elseif ($nivel === 'admin') {
+    unset($_SESSION['volver_a']);
     header('Location: ../admin/index.php?p=inicio');
 } else {
-    header('Location: ../index.php?p=inicio');
+    $destino = $_SESSION['volver_a'] ?? 'index.php?p=inicio';
+    unset($_SESSION['volver_a']);
+    header('Location: ../' . $destino);
 }
 exit;

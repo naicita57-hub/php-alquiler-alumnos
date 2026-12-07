@@ -10,8 +10,6 @@ $label = "text-[11px] font-bold uppercase tracking-wider text-slate-600";
     </div>
 
     <section class="relative z-10 max-w-md mx-auto">
-        <?= Alerta::get_alertas(); ?>
-
         <form action="actions/login_acc.php" method="POST"
             class="bg-white/80 backdrop-blur-md rounded-3xl p-6 md:p-8 border border-slate-200/80 shadow-sm flex flex-col gap-5">
 

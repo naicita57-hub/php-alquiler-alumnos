@@ -6,6 +6,7 @@ class Secciones
     private $title;
     private $inMenu;
     private $acceso;
+    private $miCuenta;
 
     public function getVinculo(): string
     {
@@ -40,6 +41,10 @@ class Secciones
     {
         return $this->acceso;
     }
+    public function getMiCuenta(): bool
+    {
+        return $this->miCuenta;
+    }
 
     public static function secciones_del_sitio(): array
     {
@@ -54,6 +59,7 @@ class Secciones
             $p->title = $value->title;
             $p->inMenu = $value->inMenu;
             $p->acceso = $value->acceso ?? 'todos';
+            $p->miCuenta = $value->miCuenta ?? false;
             $secciones[] = $p;
         }
         return $secciones;
@@ -82,5 +88,15 @@ class Secciones
             }
         }
         return $secciones_validas;
+    }
+
+    public static function buscar(array $secciones, string $vinculo): ?self
+    {
+        foreach ($secciones as $s) {
+            if ($s->getVinculo() === $vinculo) {
+                return $s;
+            }
+        }
+        return null;
     }
 }

@@ -1,6 +1,6 @@
 <?php
 $consultas = Consulta::todasConsultas();
-echo Alerta::get_alertas();
+
 ?>
 
 <section class="py-8">

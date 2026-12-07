@@ -1,7 +1,6 @@
 <?php
 $alquileres = Alquiler::todos();
 $productos  = Alquiler::estado_productos();
-echo Alerta::get_alertas();
 ?>
 
 <section class="py-8 space-y-8">
@@ -56,22 +55,19 @@ echo Alerta::get_alertas();
                                 </td>
                                 <td class="p-2 whitespace-nowrap">
                                     $<?= number_format($a->getMontoTotal(), 0, ',', '.'); ?>
-                                    <?php if ($a->getRecargo() > 0): ?>
-                                        <span class="text-rose-600 text-xs font-bold">
-                                            + $<?= number_format($a->getRecargo(), 0, ',', '.'); ?> recargo
-                                        </span>
-                                        <strong>= $<?= number_format($a->getTotalFinal(), 0, ',', '.'); ?></strong>
-                                    <?php endif; ?>
                                 </td>
-                                <td class="p-2 text-center">
-                                    <?php foreach ($a->transiciones_posibles() as $nuevo): ?>
+                                <td class="p-2 text-center whitespace-nowrap">
+                                    <?php foreach ($a->transiciones_posibles() as $nuevo):
+                                        $esCancelar = ($nuevo === Alquiler::CANCELADO);
+                                    ?>
                                         <form action="actions/editar_estado_acc.php" method="post" class="inline"
-                                            <?php if ($nuevo === Alquiler::DEVUELTO && $a->getRecargo() > 0): ?>
-                                            onsubmit="return confirm('Se registrará un recargo de $<?= number_format($a->getRecargo(), 0, ',', '.'); ?>. ¿Confirmar devolución?')"
-                                            <?php endif; ?>>
+                                            <?= $esCancelar ? 'onsubmit="return confirm(\'¿Cancelar este alquiler?\');"' : ''; ?>>
                                             <input type="hidden" name="id" value="<?= $a->getId(); ?>">
                                             <input type="hidden" name="estado" value="<?= $nuevo; ?>">
-                                            <button type="submit" class="text-xs font-bold px-3 py-1 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">
+                                            <button type="submit"
+                                                class="text-xs font-bold px-3 py-1 rounded-lg text-white cursor-pointer
+                                                <?= $esCancelar ? 'bg-rose-500 hover:bg-rose-600' : 'bg-indigo-600 hover:bg-indigo-700'; ?>"
+                                            >
                                                 <?= Alquiler::ACCIONES[$nuevo]; ?>
                                             </button>
                                         </form>

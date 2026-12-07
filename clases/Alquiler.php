@@ -9,38 +9,36 @@ class Alquiler
     private $monto_total;
     private $estado;
     private $fecha_devolucion_real;
-    private $recargo;
     public $nombre_usuario;
     public $apellido_usuario;
-    public const RECARGO_X_DIA = 1000;
-    public const PENDIENTE = 0;
     public const RESERVADO = 1;
     public const EN_USO = 2;
     public const DEVUELTO = 3;
     public const CANCELADO = 4;
 
-    public const ESTADO_INICIAL = self::PENDIENTE;
+    public const ESTADO_INICIAL = self::RESERVADO;
 
-    public const ESTADOS_ACTIVOS = [self::PENDIENTE, self::RESERVADO, self::EN_USO];
+    public const ESTADOS_ACTIVOS = [self::RESERVADO, self::EN_USO];
 
     public const ESTADOS = [
-        self::PENDIENTE => ['texto' => 'Pendiente', 'color' => 'bg-amber-100 text-amber-700', 'hex' => '#f59e0b'],
-        self::RESERVADO => ['texto' => 'Reservado', 'color' => 'bg-sky-100 text-sky-700', 'hex' => '#0ea5e9'],
-        self::EN_USO => ['texto' => 'En uso', 'color' => 'bg-indigo-100 text-indigo-700', 'hex' => '#6366f1'],
-        self::DEVUELTO => ['texto' => 'Devuelto', 'color' => 'bg-emerald-100 text-emerald-700', 'hex' => '#10b981'],
-        self::CANCELADO => ['texto' => 'Cancelado', 'color' => 'bg-slate-100 text-slate-500', 'hex' => '#94a3b8'],
+        self::RESERVADO => ['texto' => 'Reservado', 'color' => 'bg-sky-100 text-sky-700'],
+        self::EN_USO    => ['texto' => 'En uso',    'color' => 'bg-indigo-100 text-indigo-700'],
+        self::DEVUELTO  => ['texto' => 'Devuelto',  'color' => 'bg-emerald-100 text-emerald-700'],
+        self::CANCELADO => ['texto' => 'Cancelado', 'color' => 'bg-slate-200 text-slate-600'],
     ];
+
+    public const COLOR_ATRASADO = 'bg-orange-500 text-white';
+
     private const TRANSICIONES = [
-        self::PENDIENTE => [self::RESERVADO, self::CANCELADO],
         self::RESERVADO => [self::EN_USO, self::CANCELADO],
-        self::EN_USO => [self::DEVUELTO],
+        self::EN_USO => [self::DEVUELTO, self::CANCELADO],
         self::DEVUELTO => [],
         self::CANCELADO => [],
     ];
+
     public const ACCIONES = [
-        self::RESERVADO => 'Aprobar reserva',
-        self::EN_USO => 'Marcar como retirado',
-        self::DEVUELTO => 'Marcar como devuelto',
+        self::EN_USO => 'Retirado',
+        self::DEVUELTO => 'Devuelto',
         self::CANCELADO => 'Cancelar',
     ];
 
@@ -59,10 +57,6 @@ class Alquiler
     public function getFechaDevolucion()
     {
         return $this->fecha_devolucion;
-    }
-    public function getMontoTotal()
-    {
-        return $this->monto_total;
     }
     public function getEstado(): int
     {
@@ -89,13 +83,13 @@ class Alquiler
     {
         return $this->fecha_devolucion_real;
     }
-    public function getTotalFinal(): float
-    {
-        return (float) $this->monto_total + $this->getRecargo();
-    }
     public function getNombreUsuario(): string
     {
         return trim($this->nombre_usuario . ' ' . $this->apellido_usuario);
+    }
+    public function getMontoTotal()
+    {
+        return $this->monto_total;
     }
 
     /** Todos los alquileres con el nombre del usuario (para el admin) */
@@ -114,38 +108,37 @@ class Alquiler
     public static function get_x_id(int $id, ?int $idUsuario = null): ?Alquiler
     {
         $conexion = (new Conexion())->getDB();
-        $sql = "SELECT * FROM alquiler WHERE id = :id";
+        $query = "SELECT * FROM alquiler WHERE id = :id";
         $params = ['id' => $id];
         if ($idUsuario !== null) {
-            $sql .= " AND id_usuario = :u";
+            $query .= " AND id_usuario = :u";
             $params['u'] = $idUsuario;
         }
-        $PDOStatement = $conexion->prepare($sql);
+        $PDOStatement = $conexion->prepare($query);
         $PDOStatement->setFetchMode(PDO::FETCH_CLASS, self::class);
         $PDOStatement->execute($params);
         return $PDOStatement->fetch() ?: null;
     }
 
-    /** Unidades de un producto ocupadas por otros alquileres que se pisan con el rango */
     public static function unidades_reservadas(PDO $conexion, int $idProducto, string $retiro, string $devolucion): int
     {
         $activos = implode(',', self::ESTADOS_ACTIVOS);
 
         $query = "SELECT COALESCE(SUM(d.cantidad), 0)
-                  FROM detalle_alquiler d
-                  INNER JOIN alquiler a ON a.id = d.id_alquiler
-                  WHERE d.id_producto = :producto
-                    AND a.estado IN ($activos)
-                    AND (
-                          (a.fecha_retiro <= :devolucion AND a.fecha_devolucion >= :retiro)
-                          OR (a.estado = :en_uso AND a.fecha_devolucion < CURDATE())
-                    )";
+              FROM detalle_alquiler d
+              INNER JOIN alquiler a ON a.id = d.id_alquiler
+              WHERE d.id_producto = :producto
+                AND a.estado IN ($activos)
+                AND (
+                      (d.fecha_retiro <= :devolucion AND d.fecha_devolucion >= :retiro)
+                      OR (a.estado = :en_uso AND d.fecha_devolucion < CURDATE())
+                )";
         $PDOStatement = $conexion->prepare($query);
         $PDOStatement->execute([
-            'producto' => $idProducto,
+            'producto'   => $idProducto,
             'devolucion' => $devolucion,
-            'retiro' => $retiro,
-            'en_uso' => self::EN_USO,
+            'retiro'     => $retiro,
+            'en_uso'     => self::EN_USO,
         ]);
         return (int) $PDOStatement->fetchColumn();
     }
@@ -165,18 +158,36 @@ class Alquiler
         return (int) $conexion->lastInsertId();
     }
 
-    public static function insert_detalle(PDO $conexion, int $idAlquiler, int $idProducto, float $precio, int $cantidad): void
-    {
-        $PDOStatement = $conexion->prepare("INSERT INTO detalle_alquiler (id_alquiler, id_producto, precio, cantidad)
-                            VALUES (?, ?, ?, ?)");
-        $PDOStatement->execute([$idAlquiler, $idProducto, $precio, $cantidad]);
+    public static function insert_detalle(
+        PDO $conexion,
+        int $idAlquiler,
+        int $idProducto,
+        float $precio,
+        int $cantidad,
+        string $retiro,
+        string $devolucion
+    ): void {
+        $PDOStatement = $conexion->prepare(
+            "INSERT INTO detalle_alquiler
+        (id_alquiler, id_producto, precio, cantidad, fecha_retiro, fecha_devolucion)
+        VALUES (?, ?, ?, ?, ?, ?)"
+        );
+
+        $PDOStatement->execute([
+            $idAlquiler,
+            $idProducto,
+            $precio,
+            $cantidad,
+            $retiro,
+            $devolucion
+        ]);
     }
 
     /** Alquileres de un usuario (para la vista "Mis alquileres") */
     public static function get_x_usuario(int $idUsuario): array
     {
         $conexion = (new Conexion())->getDB();
-        $PDOStatement = $conexion->prepare("SELECT * FROM alquiler WHERE id_usuario = ? ORDER BY fecha_pedido DESC");
+        $PDOStatement = $conexion->prepare("SELECT * FROM alquiler WHERE id_usuario = ? ORDER BY fecha_retiro ASC");
         $PDOStatement->setFetchMode(PDO::FETCH_CLASS, self::class);
         $PDOStatement->execute([$idUsuario]);
         return $PDOStatement->fetchAll();
@@ -186,12 +197,26 @@ class Alquiler
     public static function get_detalle(int $idAlquiler): array
     {
         $conexion = (new Conexion())->getDB();
-        $PDOStatement = $conexion->prepare("SELECT d.cantidad, d.precio, p.id AS id_producto, p.nombre, p.imagen
-                            FROM detalle_alquiler d
-                            INNER JOIN producto p ON p.id = d.id_producto
-                            WHERE d.id_alquiler = ?");
+
+        $query = "SELECT
+                d.id,
+                d.id_alquiler,
+                d.id_producto,
+                d.cantidad,
+                d.precio,
+                d.fecha_retiro,
+                d.fecha_devolucion,
+                d.fecha_devolucion_real,
+                p.nombre,
+                p.imagen
+              FROM detalle_alquiler d
+              INNER JOIN producto p ON p.id = d.id_producto
+              WHERE d.id_alquiler = ?";
+
+        $PDOStatement = $conexion->prepare($query);
         $PDOStatement->setFetchMode(PDO::FETCH_ASSOC);
         $PDOStatement->execute([$idAlquiler]);
+
         return $PDOStatement->fetchAll();
     }
 
@@ -212,14 +237,87 @@ class Alquiler
 
         if ($nuevo === self::DEVUELTO) {
             $PDOStatement = $conexion->prepare("UPDATE alquiler
-                            SET estado = :estado,
-                                fecha_devolucion_real = CURDATE(),
-                                recargo = GREATEST(DATEDIFF(CURDATE(), fecha_devolucion), 0) * :tarifa
+                            SET estado = :estado, fecha_devolucion_real = CURDATE()
                             WHERE id = :id");
-            $PDOStatement->execute(['estado' => $nuevo, 'tarifa' => self::RECARGO_X_DIA, 'id' => $idAlquiler]);
         } else {
             $PDOStatement = $conexion->prepare("UPDATE alquiler SET estado = :estado WHERE id = :id");
-            $PDOStatement->execute(['estado' => $nuevo, 'id' => $idAlquiler]);
+        }
+        $PDOStatement->execute(['estado' => $nuevo, 'id' => $idAlquiler]);
+    }
+
+    public static function devolver_detalle(int $idDetalle): void
+    {
+        $conexion = (new Conexion())->getDB();
+        $conexion->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+        try {
+            $conexion->beginTransaction();
+
+            // Buscamos el detalle y bloqueamos el alquiler
+            $PDOStatement = $conexion->prepare(
+                "SELECT d.id, d.id_alquiler, d.fecha_devolucion_real, a.estado
+             FROM detalle_alquiler d
+             INNER JOIN alquiler a ON a.id = d.id_alquiler
+             WHERE d.id = ?
+             FOR UPDATE"
+            );
+
+            $PDOStatement->execute([$idDetalle]);
+            $detalle = $PDOStatement->fetch(PDO::FETCH_ASSOC);
+
+            if (!$detalle) {
+                throw new Exception('El producto del alquiler no existe.');
+            }
+
+            if ((int) $detalle['estado'] !== self::EN_USO) {
+                throw new Exception('El alquiler todavía no está en uso.');
+            }
+
+            if ($detalle['fecha_devolucion_real'] !== null) {
+                throw new Exception('Este producto ya fue devuelto.');
+            }
+
+            // Registramos la devolución de este producto
+            $PDOStatement = $conexion->prepare(
+                "UPDATE detalle_alquiler
+             SET fecha_devolucion_real = CURDATE()
+             WHERE id = ?"
+            );
+
+            $PDOStatement->execute([$idDetalle]);
+
+            // Comprobamos si quedan productos sin devolver
+            $PDOStatement = $conexion->prepare(
+                "SELECT COUNT(*)
+             FROM detalle_alquiler
+             WHERE id_alquiler = ?
+               AND fecha_devolucion_real IS NULL"
+            );
+
+            $PDOStatement->execute([$detalle['id_alquiler']]);
+            $pendientes = (int) $PDOStatement->fetchColumn();
+
+            // Si todos fueron devueltos, cerramos el alquiler
+            if ($pendientes === 0) {
+                $PDOStatement = $conexion->prepare(
+                    "UPDATE alquiler
+                 SET estado = ?, fecha_devolucion_real = CURDATE()
+                 WHERE id = ?"
+                );
+
+                $PDOStatement->execute([
+                    self::DEVUELTO,
+                    $detalle['id_alquiler']
+                ]);
+            }
+
+            $conexion->commit();
+        } catch (Throwable $e) {
+            if ($conexion->inTransaction()) {
+                $conexion->rollBack();
+            }
+
+            throw $e;
         }
     }
 
@@ -227,21 +325,19 @@ class Alquiler
     {
         $conexion = (new Conexion())->getDB();
         $query = "SELECT p.id, p.nombre, p.stock,
-                    COALESCE(SUM(CASE WHEN a.estado = :en_uso THEN d.cantidad END), 0) AS en_uso,
-                    COALESCE(SUM(CASE WHEN a.estado IN (:pend, :reserv) THEN d.cantidad END), 0) AS reservadas
-                  FROM producto p
-                  LEFT JOIN detalle_alquiler d ON d.id_producto = p.id
-                  LEFT JOIN alquiler a ON a.id = d.id_alquiler
-                       AND a.estado IN (:en_uso2, :pend2, :reserv2)
-                  GROUP BY p.id, p.nombre, p.stock
-                  ORDER BY p.nombre";
+                COALESCE(SUM(CASE WHEN a.estado = :en_uso  THEN d.cantidad END), 0) AS en_uso,
+                COALESCE(SUM(CASE WHEN a.estado = :reserv  THEN d.cantidad END), 0) AS reservadas
+              FROM producto p
+              LEFT JOIN detalle_alquiler d ON d.id_producto = p.id
+              LEFT JOIN alquiler a ON a.id = d.id_alquiler
+                   AND a.estado IN (:en_uso2, :reserv2)
+              GROUP BY p.id, p.nombre, p.stock
+              ORDER BY p.nombre";
         $PDOStatement = $conexion->prepare($query);
         $PDOStatement->setFetchMode(PDO::FETCH_ASSOC);
         $PDOStatement->execute([
             'en_uso' => self::EN_USO,
             'en_uso2' => self::EN_USO,
-            'pend' => self::PENDIENTE,
-            'pend2' => self::PENDIENTE,
             'reserv' => self::RESERVADO,
             'reserv2' => self::RESERVADO,
         ]);
@@ -271,42 +367,48 @@ class Alquiler
         $limite = new DateTime($this->fecha_devolucion);
         return $hasta > $limite ? (int) $limite->diff($hasta)->days : 0;
     }
-
-    /** Recargo vigente: en vivo si sigue en uso, el guardado si ya se devolvió */
-    public function getRecargo(): float
-    {
-        if ((int) $this->estado === self::DEVUELTO) {
-            return (float) $this->recargo;
-        }
-        return $this->diasAtraso() * self::RECARGO_X_DIA;
-    }
-
-    public static function para_calendario(?int $idUsuario = null): array
+    /**
+     * Unidades libres de TODOS los productos para un período.
+     * Devuelve [id_producto => libres]. Una sola consulta para todo el catálogo.
+     */
+    public static function libres_x_producto(string $retiro, string $devolucion): array
     {
         $conexion = (new Conexion())->getDB();
-        $query = "SELECT id, fecha_retiro, fecha_devolucion, estado FROM alquiler WHERE estado <> :cancelado";
-        $params = ['cancelado' => self::CANCELADO];
-        if ($idUsuario !== null) {
-            $query .= " AND id_usuario = :u";
-            $params['u'] = $idUsuario;
-        }
+        $activos  = implode(',', self::ESTADOS_ACTIVOS);
+
+        $query = "SELECT p.id,
+                     GREATEST(p.stock - COALESCE(SUM(r.cantidad), 0), 0) AS libres
+              FROM producto p
+              LEFT JOIN (
+                  SELECT d.id_producto, d.cantidad
+                  FROM detalle_alquiler d
+                  INNER JOIN alquiler a ON a.id = d.id_alquiler
+                  WHERE a.estado IN ($activos)
+                    AND (
+                          (d.fecha_retiro <= :dev AND d.fecha_devolucion >= :ret)
+                          OR (a.estado = :en_uso AND d.fecha_devolucion < CURDATE())
+                    )
+              ) r ON r.id_producto = p.id
+              GROUP BY p.id, p.stock";
+
         $PDOStatement = $conexion->prepare($query);
-        $PDOStatement->execute($params);
+        $PDOStatement->execute(['dev' => $devolucion, 'ret' => $retiro, 'en_uso' => self::EN_USO]);
+        return $PDOStatement->fetchAll(PDO::FETCH_KEY_PAIR);   // [id => libres]
+    }
 
-        $eventos = [];
-        foreach ($PDOStatement->fetchAll(PDO::FETCH_ASSOC) as $a) {
-            $hoy = date('Y-m-d');
-            $atrasado = (int) $a['estado'] === self::EN_USO && $a['fecha_devolucion'] < $hoy;
-            $fin = $atrasado ? $hoy : $a['fecha_devolucion'];
-
-            $eventos[] = [
-                'id' => $a['id'],
-                'title' => 'Alquiler #' . $a['id'] . ' · ' . ($atrasado ? 'ATRASADO' : self::ESTADOS[$a['estado']]['texto']),
-                'start' => $a['fecha_retiro'],
-                'end' => date('Y-m-d', strtotime($fin . ' +1 day')),
-                'color' => $atrasado ? '#e11d48' : (self::ESTADOS[$a['estado']]['hex'] ?? '#64748b'),
-            ];
+    /**
+     * Unidades libres de UN producto en un período (si no se pasan fechas: hoy).
+     */
+    public static function disponibles(int $idProducto, ?string $retiro = null, ?string $devolucion = null): int
+    {
+        $producto = Producto::get_x_id($idProducto);
+        if (!$producto) {
+            return 0;
         }
-        return $eventos;
+        $retiro     = $retiro ?: date('Y-m-d');
+        $devolucion = $devolucion ?: $retiro;
+
+        $conexion = (new Conexion())->getDB();
+        return max(0, (int) $producto->getStock() - self::unidades_reservadas($conexion, $idProducto, $retiro, $devolucion));
     }
 }

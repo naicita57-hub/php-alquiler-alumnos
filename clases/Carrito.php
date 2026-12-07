@@ -6,14 +6,46 @@ class Carrito
         return $_SESSION['carrito'] ?? [];
     }
 
-    public static function add_item(int $id, int $cantidad = 1): void
+    /** Agrega un producto con su período. Si ya estaba, reemplaza cantidad y fechas. */
+    public static function add_item(int $id, int $cantidad, string $retiro, string $devolucion): void
     {
-        $producto = Producto::get_x_id($id);
-        if (!$producto || $cantidad < 1) {
+        if (!Producto::get_x_id($id) || $cantidad < 1) {
+            throw new Exception('El equipo no existe.');
+        }
+        Checkout::calcular_dias($retiro, $devolucion);   // valida formato, no pasado y máximo de días
+
+        $libres = Alquiler::disponibles($id, $retiro, $devolucion);
+        if ($libres < 1) {
+            throw new Exception('No hay unidades disponibles en ese período.');
+        }
+
+        $_SESSION['carrito'][$id] = [
+            'cantidad'         => min($cantidad, $libres),
+            'fecha_retiro'     => $retiro,
+            'fecha_devolucion' => $devolucion,
+        ];
+    }
+
+    public static function cambiar_fechas(int $id, string $retiro, string $devolucion): void
+    {
+        if (!isset($_SESSION['carrito'][$id])) {
             return;
         }
-        $nueva = (self::items()[$id] ?? 0) + $cantidad;
-        $_SESSION['carrito'][$id] = min($nueva, $producto->getStock());
+        Checkout::calcular_dias($retiro, $devolucion);
+        $_SESSION['carrito'][$id]['fecha_retiro']     = $retiro;
+        $_SESSION['carrito'][$id]['fecha_devolucion'] = $devolucion;
+    }
+
+    /** Guarda las fechas del formulario del checkout (fechas[id][retiro|devolucion]); ignora las inválidas. */
+    public static function aplicar_fechas(array $fechas): void
+    {
+        foreach ($fechas as $id => $f) {
+            try {
+                self::cambiar_fechas((int) $id, $f['retiro'] ?? '', $f['devolucion'] ?? '');
+            } catch (Exception $e) {
+                // fecha inválida: queda la que ya tenía
+            }
+        }
     }
 
     public static function remove_item(int $id): void
@@ -36,38 +68,48 @@ class Carrito
             }
             if ($cantidad < 1) {
                 self::remove_item($id);
-            } else {
-                $producto = Producto::get_x_id($id);
-                $_SESSION['carrito'][$id] = $producto ? min($cantidad, $producto->getStock()) : 0;
+                continue;
             }
+            $linea  = $_SESSION['carrito'][$id];
+            $libres = Alquiler::disponibles($id, $linea['fecha_retiro'], $linea['fecha_devolucion']);
+            $_SESSION['carrito'][$id]['cantidad'] = max(1, min($cantidad, $libres));
         }
     }
 
     public static function detalle(): array
     {
         $lineas = [];
-        foreach (self::items() as $id => $cantidad) {
+        foreach (self::items() as $id => $item) {
             $producto = Producto::get_x_id((int) $id);
             if (!$producto) {
-                self::remove_item($id);
+                self::remove_item((int) $id);
                 continue;
             }
+            $cantidad   = (int) $item['cantidad'];
+            $retiro     = $item['fecha_retiro'];
+            $devolucion = $item['fecha_devolucion'];
+            $dias       = (new DateTime($retiro))->diff(new DateTime($devolucion))->days + 1;
+
             $lineas[] = [
-                'producto'     => $producto,
-                'cantidad'     => $cantidad,
-                'subtotal_dia' => $producto->getPrecio() * $cantidad,
+                'producto'         => $producto,
+                'cantidad'         => $cantidad,
+                'fecha_retiro'     => $retiro,
+                'fecha_devolucion' => $devolucion,
+                'dias'             => $dias,
+                'subtotal_dia'     => $producto->getPrecio() * $cantidad,
+                'subtotal'         => $producto->getPrecio() * $cantidad * $dias,
             ];
         }
         return $lineas;
     }
 
-    public static function total_x_dia(): float
+    public static function total(): float
     {
-        return array_sum(array_column(self::detalle(), 'subtotal_dia'));
+        return array_sum(array_column(self::detalle(), 'subtotal'));
     }
 
     public static function cantidad_total(): int
     {
-        return array_sum(self::items());
+        return array_sum(array_column(self::items(), 'cantidad'));
     }
 }

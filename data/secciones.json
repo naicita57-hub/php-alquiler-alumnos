@@ -37,43 +37,42 @@
     },
     {
         "vinculo": "login",
-        "texto": "Inicio de sesión",
-        "title": "Iniciar sesión",
-        "inMenu": true,
-        "acceso": "invitado"
+        "texto": "Ingresá",
+        "title": "Ingresá",
+        "inMenu": false,
+        "acceso": "invitado",
+        "miCuenta": true
     },
     {
         "vinculo": "signup",
-        "texto": "Registrarse",
-        "title": "Registrarse",
-        "inMenu": true,
-        "acceso": "invitado"
+        "texto": "Creá tu cuenta",
+        "title": "Creá tu cuenta",
+        "inMenu": false,
+        "acceso": "invitado",
+        "miCuenta": true
     },
     {
         "vinculo": "logout",
         "texto": "Cerrar sesión",
         "title": "Cerrar sesión",
-        "inMenu": true,
-        "acceso": "logueado"
-    },
-    {
-        "vinculo": "carrito",
-        "texto": "Carrito",
-        "title": "Mi carrito",
-        "inMenu": true
+        "inMenu": false,
+        "acceso": "logueado",
+        "miCuenta": true
     },
     {
         "vinculo": "checkout",
         "texto": "Checkout",
         "title": "Confirmar pedido",
-        "inMenu": false
+        "inMenu": false,
+        "acceso": "logueado"
     },
     {
         "vinculo": "mis_alquileres",
         "texto": "Mis alquileres",
         "title": "Mis alquileres",
-        "inMenu": true,
-        "acceso": "logueado"
+        "inMenu": false,
+        "acceso": "logueado",
+        "miCuenta": true
     },
     {
         "vinculo": "404",
