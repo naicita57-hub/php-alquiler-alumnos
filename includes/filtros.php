@@ -40,7 +40,7 @@ $pillBase  = 'inline-block px-4 py-2 rounded-full text-sm font-bold cursor-point
                     <input
                         type="date"
                         name="fecha_retiro"
-                        value="<?= htmlspecialchars($fechaRetiro ?? '') ?>"
+                        value="<?= ($fechaRetiro ?? '') ?>"
                         class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
                 </div>
                 <div>
@@ -48,7 +48,7 @@ $pillBase  = 'inline-block px-4 py-2 rounded-full text-sm font-bold cursor-point
                     <input
                         type="date"
                         name="fecha_devolucion"
-                        value="<?= htmlspecialchars($fechaDevolucion ?? '') ?>"
+                        value="<?= ($fechaDevolucion ?? '') ?>"
                         class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
                 </div>
             </div>
@@ -62,7 +62,7 @@ $pillBase  = 'inline-block px-4 py-2 rounded-full text-sm font-bold cursor-point
                     <label>
                         <input type="checkbox" name="cat<?= $cat->getIdCategoria(); ?>" class="peer sr-only" <?= in_array((int)$cat->getIdCategoria(), $categoriasSel, true) ? 'checked' : ''; ?>>
                         <span class="<?= $pillBase; ?> bg-indigo-50 text-indigo-600 hover:bg-indigo-100 peer-checked:bg-indigo-600 peer-checked:text-white">
-                            <?= htmlspecialchars($cat->getNombreCategoria()); ?>
+                            <?= ($cat->getNombreCategoria()); ?>
                         </span>
                     </label>
                 <?php endforeach; ?>
@@ -77,7 +77,7 @@ $pillBase  = 'inline-block px-4 py-2 rounded-full text-sm font-bold cursor-point
                     <label>
                         <input type="checkbox" name="car<?= $car->getIdCarrera(); ?>" class="peer sr-only" <?= in_array((int)$car->getIdCarrera(), $carrerasSel, true) ? 'checked' : ''; ?>>
                         <span class="<?= $pillBase; ?> bg-emerald-50 text-emerald-600 hover:bg-emerald-100 peer-checked:bg-emerald-600 peer-checked:text-white">
-                            <?= htmlspecialchars($car->getNombreCarrera()); ?>
+                            <?= ($car->getNombreCarrera()); ?>
                         </span>
                     </label>
                 <?php endforeach; ?>

@@ -12,7 +12,7 @@
             <h2 class="text-xl font-bold text-slate-800">Cerrar sesión</h2>
             <p class="text-slate-500 text-sm">
                 Estás conectado como
-                <strong><?= htmlspecialchars($_SESSION['loggedIn']['email'] ?? ''); ?></strong>.
+                <strong><?= ($_SESSION['loggedIn']['email'] ?? ''); ?></strong>.
                 ¿Querés cerrar sesión?
             </p>
 

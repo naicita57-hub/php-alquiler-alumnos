@@ -22,10 +22,10 @@ $hayItems = !empty($lineas);
     <form class="form-carrito-ajax space-y-4" action="actions/actualizar_cantidades_acc.php" method="post">
         <?php foreach ($lineas as $l): $p = $l['producto']; ?>
             <div class="flex items-center gap-4 bg-slate-50 border border-slate-100 p-3 rounded-2xl relative">
-                <img src="assets/imagenes/<?= htmlspecialchars($p->getImagen()); ?>" alt="<?= htmlspecialchars($p->getNombre()); ?>" class="w-16 h-16 object-cover rounded-xl border border-slate-200 bg-white">
+                <img src="assets/imagenes/<?= ($p->getImagen()); ?>" alt="<?= ($p->getNombre()); ?>" class="w-16 h-16 object-cover rounded-xl border border-slate-200 bg-white">
 
                 <div class="flex-1 min-w-0">
-                    <h4 class="text-sm font-bold text-slate-800 truncate"><?= htmlspecialchars($p->getNombre()); ?></h4>
+                    <h4 class="text-sm font-bold text-slate-800 truncate"><?= ($p->getNombre()); ?></h4>
                     <p class="text-[11px] text-slate-500 mt-0.5"><?= date('d/m', strtotime($l['fecha_retiro'])); ?> → <?= date('d/m', strtotime($l['fecha_devolucion'])); ?> (<?= (int) $l['dias']; ?> d)</p>
                     <p class="text-xs font-semibold text-indigo-600">$<?= number_format($l['subtotal'], 0, ',', '.'); ?></p>
                     <div class="flex items-center gap-2 mt-2">

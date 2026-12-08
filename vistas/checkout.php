@@ -21,10 +21,10 @@ $usuario = $_SESSION['loggedIn'];
                 <div class="bg-slate-50/70 border border-slate-100 rounded-xl p-4 flex justify-between items-center gap-2">
                     <div>
                         <span class="text-xs text-slate-400 block">Alumno / Docente</span>
-                        <strong class="text-slate-800 text-sm font-semibold"><?= htmlspecialchars($usuario['nombre'] . ' ' . $usuario['apellido']); ?></strong>
+                        <strong class="text-slate-800 text-sm font-semibold"><?= ($usuario['nombre'] . ' ' . $usuario['apellido']); ?></strong>
                     </div>
                     <span class="text-xs text-slate-500 font-medium bg-white px-3 py-1 rounded-lg border border-slate-200/60">
-                        <?= htmlspecialchars($usuario['email']); ?>
+                        <?= ($usuario['email']); ?>
                     </span>
                 </div>
             </div>
@@ -43,9 +43,9 @@ $usuario = $_SESSION['loggedIn'];
 
                             <div class="flex items-center justify-between gap-4">
                                 <div class="flex items-center gap-3">
-                                    <img src="assets/imagenes/<?= htmlspecialchars($p->getImagen()); ?>" alt="<?= htmlspecialchars($p->getNombre()); ?>" class="w-12 h-12 object-contain bg-slate-50 border border-slate-200/60 rounded-xl p-1.5">
+                                    <img src="assets/imagenes/<?= ($p->getImagen()); ?>" alt="<?= ($p->getNombre()); ?>" class="w-12 h-12 object-contain bg-slate-50 border border-slate-200/60 rounded-xl p-1.5">
                                     <div>
-                                        <h4 class="font-semibold text-slate-800 text-sm"><?= htmlspecialchars($p->getNombre()); ?></h4>
+                                        <h4 class="font-semibold text-slate-800 text-sm"><?= ($p->getNombre()); ?></h4>
                                         <p class="text-xs text-slate-400">
                                             Cantidad: <strong class="text-slate-700"><?= (int)$l['cantidad']; ?></strong> |
                                             $<?= number_format($p->getPrecio(), 0, ',', '.'); ?> / día
@@ -66,7 +66,7 @@ $usuario = $_SESSION['loggedIn'];
                                         name="id_producto"
                                         value="<?= $p->getId(); ?>"
                                         class="text-xs font-semibold text-rose-600 hover:text-rose-700"
-                                        aria-label="Quitar <?= htmlspecialchars($p->getNombre()); ?> del pedido">
+                                        aria-label="Quitar <?= ($p->getNombre()); ?> del pedido">
                                         Quitar
                                     </button>
                                 </div>
@@ -78,7 +78,7 @@ $usuario = $_SESSION['loggedIn'];
                                     <input
                                         type="date"
                                         name="fechas[<?= $p->getId(); ?>][retiro]"
-                                        value="<?= htmlspecialchars($fRetiro); ?>"
+                                        value="<?= ($fRetiro); ?>"
                                         min="<?= date('Y-m-d'); ?>"
                                         required
                                         class="input-fecha-retiro w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 font-medium outline-none focus:border-slate-800"
@@ -91,7 +91,7 @@ $usuario = $_SESSION['loggedIn'];
                                     <input
                                         type="date"
                                         name="fechas[<?= $p->getId(); ?>][devolucion]"
-                                        value="<?= htmlspecialchars($fDevol); ?>"
+                                        value="<?= ($fDevol); ?>"
                                         min="<?= date('Y-m-d', strtotime('+1 day')); ?>"
                                         required
                                         class="input-fecha-devolucion w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 font-medium outline-none focus:border-slate-800"

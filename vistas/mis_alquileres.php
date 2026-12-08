@@ -76,9 +76,9 @@ $alquileres = Alquiler::get_x_usuario($idUsuario);
                             <?php foreach ($items as $item): ?>
                                 <div class="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
                                     <div class="flex items-center gap-3">
-                                        <img src="assets/imagenes/<?= htmlspecialchars($item['imagen']); ?>" alt="<?= htmlspecialchars($item['nombre']); ?>" class="w-12 h-12 object-contain bg-slate-50 border border-slate-100 rounded-xl p-1">
+                                        <img src="assets/imagenes/<?= ($item['imagen']); ?>" alt="<?= ($item['nombre']); ?>" class="w-12 h-12 object-contain bg-slate-50 border border-slate-100 rounded-xl p-1">
                                         <div>
-                                            <h4 class="font-bold text-slate-800 text-sm"><?= htmlspecialchars($item['nombre']); ?></h4>
+                                            <h4 class="font-bold text-slate-800 text-sm"><?= ($item['nombre']); ?></h4>
                                             <p class="text-xs text-slate-400">Cantidad: <strong><?= (int)$item['cantidad']; ?></strong></p>
                                         </div>
                                     </div>

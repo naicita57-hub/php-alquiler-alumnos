@@ -9,6 +9,7 @@ class Alquiler
     private $monto_total;
     private $estado;
     private $fecha_devolucion_real;
+    private $archivado;
     public $nombre_usuario;
     public $apellido_usuario;
     public const RESERVADO = 1;
@@ -92,17 +93,43 @@ class Alquiler
         return $this->monto_total;
     }
 
-    /** Todos los alquileres con el nombre del usuario (para el admin) */
-    public static function todos(): array
+    private static function listar(string $where): array
     {
         $conexion = (new Conexion())->getDB();
         $PDOStatement = $conexion->query("SELECT a.*, u.nombre AS nombre_usuario, u.apellido AS apellido_usuario
                                       FROM alquiler a
                                       INNER JOIN usuarios u ON u.id = a.id_usuario
+                                      WHERE $where
                                       ORDER BY a.fecha_pedido DESC");
         $PDOStatement->setFetchMode(PDO::FETCH_CLASS, self::class);
         return $PDOStatement->fetchAll();
     }
+
+    public static function activos(): array
+    {
+        return self::listar('a.archivado = 0 AND a.estado <> ' . self::CANCELADO);
+    }
+
+    public static function anteriores(): array
+    {
+        return self::listar('a.archivado = 1 OR a.estado = ' . self::CANCELADO);
+    }
+
+    public static function archivar(int $idAlquiler): void
+    {
+        $conexion = (new Conexion())->getDB();
+        $PDOStatement = $conexion->prepare(
+            "UPDATE alquiler
+         SET archivado = 1
+         WHERE id = ? AND estado = ? AND archivado = 0"
+        );
+        $PDOStatement->execute([$idAlquiler, self::DEVUELTO]);
+
+        if ($PDOStatement->rowCount() !== 1) {
+            throw new Exception('Solo se pueden archivar alquileres devueltos que aún no estén archivados.');
+        }
+    }
+
 
     /** Un alquiler. Si pasás $idUsuario, solo lo devuelve si es de ese usuario */
     public static function get_x_id(int $id, ?int $idUsuario = null): ?Alquiler
@@ -129,6 +156,7 @@ class Alquiler
               INNER JOIN alquiler a ON a.id = d.id_alquiler
               WHERE d.id_producto = :producto
                 AND a.estado IN ($activos)
+                AND d.fecha_devolucion_real IS NULL 
                 AND (
                       (d.fecha_retiro <= :devolucion AND d.fecha_devolucion >= :retiro)
                       OR (a.estado = :en_uso AND d.fecha_devolucion < CURDATE())
@@ -329,8 +357,9 @@ class Alquiler
                 COALESCE(SUM(CASE WHEN a.estado = :reserv  THEN d.cantidad END), 0) AS reservadas
               FROM producto p
               LEFT JOIN detalle_alquiler d ON d.id_producto = p.id
+                    AND d.fecha_devolucion_real IS NULL
               LEFT JOIN alquiler a ON a.id = d.id_alquiler
-                   AND a.estado IN (:en_uso2, :reserv2)
+                    AND a.estado IN (:en_uso2, :reserv2)
               GROUP BY p.id, p.nombre, p.stock
               ORDER BY p.nombre";
         $PDOStatement = $conexion->prepare($query);
@@ -384,6 +413,7 @@ class Alquiler
                   FROM detalle_alquiler d
                   INNER JOIN alquiler a ON a.id = d.id_alquiler
                   WHERE a.estado IN ($activos)
+                  AND d.fecha_devolucion_real IS NULL 
                     AND (
                           (d.fecha_retiro <= :dev AND d.fecha_devolucion >= :ret)
                           OR (a.estado = :en_uso AND d.fecha_devolucion < CURDATE())

@@ -4,7 +4,7 @@
 
         <h2 class="text-xl font-bold text-slate-800">Cerrar sesión</h2>
         <p class="text-slate-500 text-sm">
-            Sesión iniciada como <strong><?= htmlspecialchars($_SESSION['loggedIn']['email'] ?? ''); ?></strong>.
+            Sesión iniciada como <strong><?= ($_SESSION['loggedIn']['email'] ?? ''); ?></strong>.
             ¿Querés salir?
         </p>
 

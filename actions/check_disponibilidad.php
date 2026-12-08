@@ -26,6 +26,7 @@ try {
             JOIN alquiler a ON a.id = d.id_alquiler
             WHERE d.id_producto = :id
               AND a.estado IN ($activos)
+              AND d.fecha_devolucion_real IS NULL 
               AND (
                     (d.fecha_retiro <= :fin AND d.fecha_devolucion >= :inicio)
                     OR (a.estado = :en_uso AND d.fecha_devolucion < :inicio2)

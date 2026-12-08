@@ -27,11 +27,11 @@
                 <?php foreach ($datosRecibidos as $clave => $valor): ?>
                     <div class="pt-4 flex flex-col sm:flex-row sm:items-center gap-2">
                         <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-full inline-block sm:w-1/3 text-center sm:text-left">
-                            <?= htmlspecialchars(ucfirst(str_replace('_', ' ', $clave))); ?>
+                            <?= (ucfirst(str_replace('_', ' ', $clave))); ?>
                         </span>
                         
                         <span class="text-slate-700 font-medium sm:w-2/3 break-words text-center sm:text-left">
-                            <?= htmlspecialchars($valor); ?>
+                            <?= ($valor); ?>
                         </span>
                     </div>
                 <?php endforeach; ?>
