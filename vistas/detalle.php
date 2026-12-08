@@ -116,10 +116,10 @@ $tieneFechasFiltradas  = !empty($fechaRetiroFiltro) && !empty($fechaDevolucionFi
 <!-- 2. Modal calendario -->
 <div 
     id="modalDisponibilidad" 
-    class=" fixed inset-0  backdrop-blur-sm z-50 flex items-center sm:items-center justify-center p-4 sm:p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+    class="fixed inset-x-0 top-14 bottom-0 backdrop-blur-sm z-50 flex items-start justify-center p-2 sm:p-4 opacity-0 pointer-events-none transition-opacity duration-300">
     <div 
         id="modalContenido"
-        class="bg-white w-full rounded-t-[2.5rem] sm:rounded-3xl max-w-full sm:max-w-lg p-5 sm:p-6 shadow-2xl space-y-5 sm:space-y-6 relative transform scale-95 transition-transform duration-300 max-h-[90vh] overflow-y-auto"
+        class="bg-white w-full rounded-t-[2.5rem] sm:rounded-3xl max-w-full sm:max-w-lg p-5 sm:p-6 shadow-2xl space-y-5 sm:space-y-6 relative transform scale-95 transition-transform duration-300 max-h-[calc(100vh-5.5rem)] overflow-y-auto"
     >
         
         <div class="flex items-center justify-between border-b border-slate-100 pb-4">
@@ -196,6 +196,7 @@ $tieneFechasFiltradas  = !empty($fechaRetiroFiltro) && !empty($fechaDevolucionFi
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const modal           = document.getElementById('modalDisponibilidad');
+    if (modal) document.body.appendChild(modal);
     const btnAbrir        = document.getElementById('btnAbrirDisponibilidad');
     const btnCerrar       = document.getElementById('btnCerrarModal');
     const inputRetiro     = document.getElementById('calFechaRetiro');

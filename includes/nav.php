@@ -15,14 +15,30 @@ $seccionesExcluidas = ['login', 'signup', 'logout', 'mis_alquileres', 'carrito']
         <img src="assets/imagenes/logo-davinci-alquiler.webp" alt="Logo Davinci Alquiler" class="h-8 w-auto object-contain">
     </a>
 
-    <!-- mobile -->
-    <button id="menu-btn" class="md:hidden p-2 text-slate-600 hover:text-slate-900 focus:outline-none">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
-            <path d="M4 5h16" />
-            <path d="M4 12h16" />
-            <path d="M4 19h16" />
-        </svg>
-    </button>
+    <!-- Acciones móviles -->
+    <div class="flex items-center gap-2 md:hidden">
+        <button
+            type="button"
+            class="btn-abrir-carrito relative p-2 text-slate-600 hover:text-pink-600 focus:outline-none"
+            aria-label="Abrir carrito"
+        >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+            </svg>
+            <?php if (class_exists('Carrito') && Carrito::cantidad_total() > 0): ?>
+                <span class="absolute -top-0.5 -right-0.5 bg-pink-600 text-white text-[10px] font-bold min-w-4 h-4 px-1 rounded-full flex items-center justify-center">
+                    <?= Carrito::cantidad_total(); ?>
+                </span>
+            <?php endif; ?>
+        </button>
+        <button id="menu-btn" class="p-2 text-slate-600 hover:text-slate-900 focus:outline-none" aria-label="Abrir menú">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
+                <path d="M4 5h16" />
+                <path d="M4 12h16" />
+                <path d="M4 19h16" />
+            </svg>
+        </button>
+    </div>
 
     <!-- Menú -->
     <ul id="menu" class="hidden w-full md:flex md:w-auto items-center gap-2 md:gap-3 font-medium md:text-[15px] text-sm mt-3 md:mt-0 flex-col md:flex-row">
@@ -46,7 +62,7 @@ $seccionesExcluidas = ['login', 'signup', 'logout', 'mis_alquileres', 'carrito']
 
 
 <?php if ($estaLogueado && $usuarioData): ?>
-    <li class=" z-12 relative w-full md:w-auto text-center">
+    <li class="relative z-20 w-full md:w-auto text-center">
         
         <button 
             type="button" 
@@ -68,7 +84,7 @@ $seccionesExcluidas = ['login', 'signup', 'logout', 'mis_alquileres', 'carrito']
 
         <div 
             id="userMenuDropdown" 
-            class="hidden md:absolute right-0 top-full mt-2 w-52 bg-white border border-slate-200 rounded-2xl shadow-xl p-2 text-left z-50 space-y-1"
+            class="hidden w-full mt-2 bg-slate-50 border border-slate-200 rounded-xl shadow-none p-2 text-center z-50 space-y-1 md:absolute md:right-0 md:top-full md:mt-2 md:w-52 md:bg-white md:rounded-2xl md:shadow-xl md:text-left"
         >
             <div class="px-3 py-2 border-b border-slate-100 text-[11px] text-slate-400 font-normal">
                 Sesión iniciada como<br>
@@ -76,7 +92,7 @@ $seccionesExcluidas = ['login', 'signup', 'logout', 'mis_alquileres', 'carrito']
             </div>
             <a 
                 href="?p=mis_alquileres" 
-                class="flex items-center gap-2.5 px-3 py-2 text-xs text-slate-700 hover:bg-pink-50 hover:text-pink-600 rounded-xl transition-colors font-semibold"
+                class="flex items-center justify-center md:justify-start gap-2.5 px-3 py-2 text-xs text-slate-700 hover:bg-pink-50 hover:text-pink-600 rounded-xl transition-colors font-semibold"
             >
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-pink-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 002-2h2a2 2 0 002 2" />
@@ -85,7 +101,7 @@ $seccionesExcluidas = ['login', 'signup', 'logout', 'mis_alquileres', 'carrito']
             </a>
             <a 
                 href="actions/logout_acc.php" 
-                class="flex items-center gap-2.5 px-3 py-2 text-xs text-red-600 hover:bg-red-50 rounded-xl transition-colors font-semibold"
+                class="flex items-center justify-center md:justify-start gap-2.5 px-3 py-2 text-xs text-red-600 hover:bg-red-50 rounded-xl transition-colors font-semibold"
             >
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -110,7 +126,7 @@ $seccionesExcluidas = ['login', 'signup', 'logout', 'mis_alquileres', 'carrito']
 
 
         <!-- carrito siemrpre como ml -->
-        <li class="w-full md:w-auto text-center">
+        <li class="hidden md:block w-full md:w-auto text-center">
             <button 
                 type="button" 
                 class="btn-abrir-carrito px-3 py-2 transition-all flex items-center justify-center gap-1.5 w-full md:w-auto cursor-pointer rounded-lg text-slate-700 hover:bg-slate-100 font-bold"
