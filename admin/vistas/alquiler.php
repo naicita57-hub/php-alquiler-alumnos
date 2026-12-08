@@ -16,7 +16,7 @@ $productos  = Alquiler::estado_productos();
         </span>
     </div>
 
-    <?php foreach (['Alquileres activos' => $activos, 'Alquileres anteriores' => $anteriores] as $titulo => $lista): ?>
+    <?php foreach (['Alquileres activos' => $activos, 'Alquileres archivados' => $anteriores] as $titulo => $lista): ?>
 
         <h3 class="text-lg font-bold text-slate-700">
             <?= $titulo; ?>
