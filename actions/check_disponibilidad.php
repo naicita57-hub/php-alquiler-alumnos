@@ -23,16 +23,20 @@ try {
     $hoy       = date('Y-m-d');
     $limite30  = date('Y-m-d', strtotime('+30 days'));
 
-    $sql = "SELECT a.fecha_retiro, a.fecha_devolucion, d.cantidad 
+    $sql = "SELECT d.fecha_retiro, d.fecha_devolucion, d.cantidad
             FROM detalle_alquiler d
             JOIN alquiler a ON a.id = d.id_alquiler
             WHERE d.id_producto = :id 
               AND a.estado IN ($activos)
-              AND a.fecha_retiro <= :fin 
-              AND a.fecha_devolucion >= :inicio";
+              AND d.fecha_retiro <= :fin
+              AND d.fecha_devolucion >= :inicio";
 
     $stmt = $conexion->prepare($sql);
-    $stmt->execute(['id' => $idProducto, 'inicio' => $hoy, 'fin' => $limite30]);
+    $stmt->execute([
+        'id' => $idProducto,
+        'inicio' => $hoy,
+        'fin' => $limite30,
+    ]);
     $reservas = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     // limites sobre cantidad de cuando se peude y eso

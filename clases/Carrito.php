@@ -6,7 +6,7 @@ class Carrito
         return $_SESSION['carrito'] ?? [];
     }
 
-    public static function add_item(int $id, int $cantidad = 1): void
+    public static function add_item(int $id, int $cantidad = 1, ?string $fechaRetiro = null, ?string $fechaDevolucion = null): void
     {
         $producto = Producto::get_x_id($id);
         if (!$producto || $cantidad < 1) {
@@ -14,16 +14,25 @@ class Carrito
         }
         $nueva = (self::items()[$id] ?? 0) + $cantidad;
         $_SESSION['carrito'][$id] = min($nueva, $producto->getStock());
+
+        if ($fechaRetiro !== null && $fechaDevolucion !== null) {
+            $_SESSION['carrito_fechas'][$id] = [
+                'retiro' => $fechaRetiro,
+                'devolucion' => $fechaDevolucion,
+            ];
+        }
     }
 
     public static function remove_item(int $id): void
     {
         unset($_SESSION['carrito'][$id]);
+        unset($_SESSION['carrito_fechas'][$id]);
     }
 
     public static function clear(): void
     {
         $_SESSION['carrito'] = [];
+        $_SESSION['carrito_fechas'] = [];
     }
 
     public static function actualizar_cantidades(array $cantidades): void
@@ -52,10 +61,13 @@ class Carrito
                 self::remove_item($id);
                 continue;
             }
+            $fechas = $_SESSION['carrito_fechas'][$id] ?? [];
             $lineas[] = [
                 'producto'     => $producto,
                 'cantidad'     => $cantidad,
                 'subtotal_dia' => $producto->getPrecio() * $cantidad,
+                'fecha_retiro' => $fechas['retiro'] ?? null,
+                'fecha_devolucion' => $fechas['devolucion'] ?? null,
             ];
         }
         return $lineas;

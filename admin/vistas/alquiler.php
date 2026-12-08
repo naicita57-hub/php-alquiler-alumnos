@@ -1,14 +1,17 @@
 <?php
-$alquileres = Alquiler::todos();
-$productos  = Alquiler::estado_productos();
+$alquileres = Alquiler::activos();
+$anteriores = Alquiler::anteriores();
 echo Alerta::get_alertas();
 ?>
 
 <section class="py-8 space-y-8">
 
-    <div class="p-4 bg-gradient-to-b from-white to-indigo-50/60 rounded-3xl border border-slate-200 shadow-md">
+    <div class="p-6 bg-white rounded-3xl border border-slate-200 shadow-md">
         <div class="flex flex-wrap justify-between items-center gap-3 mb-4 pb-3 border-b border-slate-100">
-            <h2 class="text-xl font-bold text-slate-800">Administración de Alquileres</h2>
+            <div>
+                <h2 class="text-xl font-bold text-slate-800">Alquileres Activos</h2>
+                <p class="text-sm text-slate-500">Incluye devoluciones pendientes de archivar.</p>
+            </div>
             <span class="bg-indigo-100 text-indigo-700 font-bold px-4 py-2 rounded-xl text-sm">
                 Total: <?= count($alquileres); ?>
             </span>
@@ -18,64 +21,63 @@ echo Alerta::get_alertas();
             <table class="w-full border-collapse text-left text-slate-700">
                 <thead>
                     <tr class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        <th class="p-2">ID</th>
-                        <th class="p-2">Alumno</th>
-                        <th class="p-2">Equipos</th>
-                        <th class="p-2">Fechas</th>
-                        <th class="p-2">Estado</th>
-                        <th class="p-2">Importe</th>
-                        <th class="p-2 text-center">Acciones</th>
+                        <th class="hidden lg:table-cell px-4 py-3">ID</th>
+                        <th class="px-4 py-3">Alumno</th>
+                        <th class="px-4 py-3">Equipos</th>
+                        <th class="hidden md:table-cell px-4 py-3">Fechas</th>
+                        <th class="hidden md:table-cell px-4 py-3">Importe</th>
+                        <th class="px-4 py-3 text-right">Estado</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($alquileres)): ?>
                         <tr>
-                            <td colspan="7" class="p-4 text-center text-slate-400">No hay alquileres registrados.</td>
+                            <td colspan="6" class="p-4 text-center text-slate-400">No hay alquileres registrados.</td>
                         </tr>
                         <?php else: foreach ($alquileres as $a): ?>
-                            <tr class="border-b border-slate-100 hover:bg-indigo-50/50 transition">
-                                <td class="p-2 text-slate-400">#<?= $a->getId(); ?></td>
-                                <td class="p-2"><?= $a->getNombreUsuario(); ?></td>
-                                <td class="p-2 text-xs">
-                                    <?php foreach (Alquiler::get_detalle($a->getId()) as $d): ?>
-                                        <?= $d['cantidad']; ?> x <?= $d['nombre']; ?><br>
-                                    <?php endforeach; ?>
+                            <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                                <td class="hidden lg:table-cell px-4 py-5 text-sm font-medium text-slate-400">#<?= $a->getId(); ?></td>
+                                <td class="min-w-[8rem] px-4 py-5 font-semibold text-slate-800">
+                                    <?= htmlspecialchars($a->getNombreUsuario(), ENT_QUOTES, 'UTF-8'); ?>
+                                    <span class="block lg:hidden text-xs font-normal text-slate-400">#<?= $a->getId(); ?></span>
+                                    <span class="block md:hidden text-xs font-normal text-slate-400">
+                                        <?= date('d/m/Y', strtotime($a->getFechaRetiro())); ?> → <?= date('d/m/Y', strtotime($a->getFechaDevolucion())); ?>
+                                    </span>
                                 </td>
-                                <td class="p-2 text-xs whitespace-nowrap">
+                                <td class="px-4 py-5 text-sm text-slate-500">
+                                    <div class="line-clamp-2 max-w-[14rem] leading-5 md:max-w-[20rem]">
+                                        <?php foreach (Alquiler::get_detalle($a->getId()) as $d): ?>
+                                            <?= (int) $d['cantidad']; ?> x <?= htmlspecialchars($d['nombre'], ENT_QUOTES, 'UTF-8'); ?><br>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </td>
+                                <td class="hidden md:table-cell px-4 py-5 whitespace-nowrap text-sm text-slate-500">
                                     <?= $a->getFechaRetiro(); ?> → <?= $a->getFechaDevolucion(); ?>
                                 </td>
-                                <td class="p-2">
-                                    <span class="px-2 py-1 rounded-full text-xs font-bold <?= $a->getEstadoColor(); ?>">
-                                        <?= $a->getEstadoTexto(); ?>
-                                    </span>
-                                    <?php if ($a->estaAtrasado()): ?>
-                                        <span class="px-2 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">
-                                            Atrasado <?= $a->diasAtraso(); ?> <?= $a->diasAtraso() === 1 ? 'día' : 'días'; ?>
-                                        </span>
-                                    <?php endif; ?>
-                                </td>
-                                <td class="p-2 whitespace-nowrap">
+                                <td class="hidden md:table-cell px-4 py-5 whitespace-nowrap text-sm font-medium tabular-nums text-slate-600">
                                     $<?= number_format($a->getMontoTotal(), 0, ',', '.'); ?>
-                                    <?php if ($a->getRecargo() > 0): ?>
-                                        <span class="text-rose-600 text-xs font-bold">
-                                            + $<?= number_format($a->getRecargo(), 0, ',', '.'); ?> recargo
-                                        </span>
-                                        <strong>= $<?= number_format($a->getTotalFinal(), 0, ',', '.'); ?></strong>
-                                    <?php endif; ?>
                                 </td>
-                                <td class="p-2 text-center">
-                                    <?php foreach ($a->transiciones_posibles() as $nuevo): ?>
-                                        <form action="actions/editar_estado_acc.php" method="post" class="inline"
-                                            <?php if ($nuevo === Alquiler::DEVUELTO && $a->getRecargo() > 0): ?>
-                                            onsubmit="return confirm('Se registrará un recargo de $<?= number_format($a->getRecargo(), 0, ',', '.'); ?>. ¿Confirmar devolución?')"
-                                            <?php endif; ?>>
-                                            <input type="hidden" name="id" value="<?= $a->getId(); ?>">
-                                            <input type="hidden" name="estado" value="<?= $nuevo; ?>">
-                                            <button type="submit" class="text-xs font-bold px-3 py-1 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">
-                                                <?= Alquiler::ACCIONES[$nuevo]; ?>
-                                            </button>
-                                        </form>
-                                    <?php endforeach; ?>
+                                <td class="px-4 py-5 text-right">
+                                    <form action="<?= $a->getEstado() === Alquiler::DEVUELTO ? 'actions/archivar_alquiler_acc.php' : 'actions/editar_estado_acc.php'; ?>" method="post">
+                                        <input type="hidden" name="id" value="<?= $a->getId(); ?>">
+                                        <label class="sr-only" for="estado-alquiler-<?= $a->getId(); ?>">Estado del alquiler <?= $a->getId(); ?></label>
+                                        <div class="relative inline-flex">
+                                            <select id="estado-alquiler-<?= $a->getId(); ?>" name="estado" required
+                                                onchange="if (this.value === '<?= Alquiler::CANCELADO; ?>' && !confirm('¿Seguro que querés cancelar este alquiler?')) { this.selectedIndex = 0; return; } this.form.requestSubmit();"
+                                                class="appearance-none cursor-pointer rounded-full border border-current/20 py-2 pl-4 pr-9 text-xs font-bold shadow-sm transition hover:shadow <?= $a->getEstadoColor(); ?>">
+                                                <option value="" selected disabled><?= $a->getEstadoTexto(); ?></option>
+                                                <?php foreach ($a->transiciones_posibles() as $nuevo): ?>
+                                                    <option value="<?= $nuevo; ?>"><?= Alquiler::ACCIONES[$nuevo]; ?></option>
+                                                <?php endforeach; ?>
+                                                <?php if ($a->getEstado() === Alquiler::DEVUELTO): ?>
+                                                    <option value="archivar">Archivar alquiler</option>
+                                                <?php endif; ?>
+                                            </select>
+                                            <svg aria-hidden="true" class="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2" viewBox="0 0 20 20" fill="none">
+                                                <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                                            </svg>
+                                        </div>
+                                    </form>
                                 </td>
                             </tr>
                     <?php endforeach;
@@ -86,28 +88,59 @@ echo Alerta::get_alertas();
     </div>
 
     <div class="p-4 bg-white rounded-3xl border border-slate-200 shadow-md">
-        <h2 class="text-xl font-bold text-slate-800 mb-4">Estado de los equipos</h2>
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4 pb-3 border-b border-slate-100">
+            <h2 class="text-xl font-bold text-slate-800">Alquileres Anteriores</h2>
+            <span class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-bold text-slate-600">
+                Total: <?= count($anteriores); ?>
+            </span>
+        </div>
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-slate-700">
+            <table class="w-full border-collapse text-left text-slate-700">
                 <thead>
                     <tr class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        <th class="p-2">Equipo</th>
-                        <th class="p-2">Stock</th>
-                        <th class="p-2">En uso</th>
-                        <th class="p-2">Reservadas</th>
-                        <th class="p-2">Libres</th>
+                        <th class="hidden lg:table-cell p-2">ID</th>
+                        <th class="p-2">Alumno</th>
+                        <th class="p-2">Equipos</th>
+                        <th class="hidden md:table-cell p-2">Fechas</th>
+                        <th class="hidden md:table-cell p-2">Importe</th>
+                        <th class="p-2 text-right">Estado</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($productos as $p): ?>
-                        <tr class="border-b border-slate-100">
-                            <td class="p-2"><?= $p['nombre']; ?></td>
-                            <td class="p-2"><?= $p['stock']; ?></td>
-                            <td class="p-2"><?= $p['en_uso']; ?></td>
-                            <td class="p-2"><?= $p['reservadas']; ?></td>
-                            <td class="p-2 font-bold"><?= $p['libres']; ?></td>
+                    <?php if (empty($anteriores)): ?>
+                        <tr>
+                            <td colspan="6" class="p-4 text-center text-slate-400">Todavía no hay alquileres anteriores.</td>
                         </tr>
-                    <?php endforeach; ?>
+                    <?php else: foreach ($anteriores as $a): ?>
+                        <tr class="border-b border-slate-100">
+                            <td class="hidden lg:table-cell p-2 text-slate-400">#<?= $a->getId(); ?></td>
+                            <td class="min-w-[8rem] p-2 font-semibold text-slate-800">
+                                <?= htmlspecialchars($a->getNombreUsuario(), ENT_QUOTES, 'UTF-8'); ?>
+                                <span class="block lg:hidden text-xs font-normal text-slate-400">#<?= $a->getId(); ?></span>
+                                <span class="block md:hidden text-xs font-normal text-slate-400">
+                                    <?= date('d/m/Y', strtotime($a->getFechaRetiro())); ?> → <?= date('d/m/Y', strtotime($a->getFechaDevolucion())); ?>
+                                </span>
+                            </td>
+                            <td class="max-w-[14rem] p-2 text-xs text-slate-500 md:max-w-[20rem]">
+                                <div class="line-clamp-2">
+                                <?php foreach (Alquiler::get_detalle($a->getId()) as $d): ?>
+                                    <?= (int) $d['cantidad']; ?> x <?= htmlspecialchars($d['nombre'], ENT_QUOTES, 'UTF-8'); ?><br>
+                                <?php endforeach; ?>
+                                </div>
+                            </td>
+                            <td class="hidden md:table-cell p-2 text-xs whitespace-nowrap">
+                                <?= $a->getFechaRetiro(); ?> → <?= $a->getFechaDevolucion(); ?>
+                            </td>
+                            <td class="hidden md:table-cell p-2 whitespace-nowrap">
+                                $<?= number_format($a->getMontoTotal(), 0, ',', '.'); ?>
+                            </td>
+                            <td class="p-2 text-right">
+                                <span class="px-2 py-1 rounded-full text-xs font-bold <?= $a->getEstadoColor(); ?>">
+                                    <?= $a->getEstadoTexto(); ?>
+                                </span>
+                            </td>
+                        </tr>
+                    <?php endforeach; endif; ?>
                 </tbody>
             </table>
         </div>

@@ -6,6 +6,8 @@ $id = $_GET['id'] ?? null;
 $producto = $id ? Producto::get_x_id((int)$id) : null;
 $fechaRetiroFiltro     = $_GET['fecha_retiro'] ?? $_GET['retiro'] ?? null;
 $fechaDevolucionFiltro = $_GET['fecha_devolucion'] ?? $_GET['devolucion'] ?? null;
+$fechaRetiroInicial = $fechaRetiroFiltro ?: date('Y-m-d');
+$fechaDevolucionInicial = $fechaDevolucionFiltro ?: '';
 
 $tieneFechasFiltradas  = !empty($fechaRetiroFiltro) && !empty($fechaDevolucionFiltro);
 
@@ -133,11 +135,11 @@ $tieneFechasFiltradas  = !empty($fechaRetiroFiltro) && !empty($fechaDevolucionFi
         <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-100">
             <div>
                 <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Retiro</label>
-                <input type="date" id="calFechaRetiro" min="<?= date('Y-m-d'); ?>" value="<?= date('Y-m-d'); ?>" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none">
+                <input type="date" id="calFechaRetiro" min="<?= date('Y-m-d'); ?>" value="<?= htmlspecialchars($fechaRetiroInicial, ENT_QUOTES, 'UTF-8'); ?>" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none">
             </div>
             <div>
                 <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Devolución</label>
-                <input type="date" id="calFechaDevolucion" min="<?= date('Y-m-d'); ?>" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none">
+                <input type="date" id="calFechaDevolucion" min="<?= date('Y-m-d'); ?>" value="<?= htmlspecialchars($fechaDevolucionInicial, ENT_QUOTES, 'UTF-8'); ?>" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none">
             </div>
         </div>
 
@@ -170,6 +172,8 @@ $tieneFechasFiltradas  = !empty($fechaRetiroFiltro) && !empty($fechaDevolucionFi
         <form class="form-agregar-carrito" action="actions/add_item_acc.php" method="post">
             <input type="hidden" name="id_producto" value="<?= $producto->getId(); ?>">
             <input type="hidden" name="cantidad" value="1">
+            <input type="hidden" name="fecha_retiro" id="fechaRetiroCarrito">
+            <input type="hidden" name="fecha_devolucion" id="fechaDevolucionCarrito">
             <button type="submit" id="btnConfirmarAgregar" class="w-full bg-pink-600 hover:bg-pink-700 text-white font-bold py-3.5 rounded-2xl text-xs transition-all shadow-md cursor-pointer">
                 Confirmar
             </button>
@@ -204,12 +208,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const grilla          = document.getElementById('grillaCalendario');
     const alerta          = document.getElementById('alertaDisponibilidad');
     const btnConfirmar    = document.getElementById('btnConfirmarAgregar');
+    const formAgregar     = document.querySelector('.form-agregar-carrito');
+    const fechaRetiroCarrito = document.getElementById('fechaRetiroCarrito');
+    const fechaDevolucionCarrito = document.getElementById('fechaDevolucionCarrito');
     const idProducto      = <?= (int)$producto->getId(); ?>;
 
     let datosDias        = {};
     let fechaInicioSel   = inputRetiro.value;
     let fechaFinSel      = inputDevolucion.value;
     let pasoSeleccion    = 0; // 0: Listo para 1er clic (Inicio), 1: Esperando 2do clic (Fin)
+
+    formAgregar?.addEventListener('submit', () => {
+        fechaRetiroCarrito.value = inputRetiro.value;
+        fechaDevolucionCarrito.value = inputDevolucion.value;
+    });
 
     // Modal Visibility
     btnAbrir?.addEventListener('click', () => {

@@ -82,7 +82,7 @@ class Checkout
 
             $idAlquiler = Alquiler::insert($conexion, $idUsuario, $minRetiro, $maxDevol, $totalGeneral);
             foreach ($lineas as $l) {
-                Alquiler::insert_detalle($conexion, $idAlquiler, $l['id'], $l['precio'], $l['cantidad']);
+                Alquiler::insert_detalle($conexion, $idAlquiler, $l['id'], $l['precio'], $l['cantidad'], $l['retiro'], $l['devolucion']);
             }
 
             $conexion->commit();

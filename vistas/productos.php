@@ -121,7 +121,14 @@ $productos = Producto::filtrar($productosBase, $categoriasSel, $carrerasSel);
                     <span class="text-sm font-normal text-slate-500">/día</span>
                 </span>
             </div>
-            <a href="index.php?p=detalle&id=<?= (int) $item->getId(); ?>"
+            <?php
+            $parametrosDetalle = ['p' => 'detalle', 'id' => (int) $item->getId()];
+            if ($fechaRetiro && $fechaDevolucion) {
+                $parametrosDetalle['fecha_retiro'] = $fechaRetiro;
+                $parametrosDetalle['fecha_devolucion'] = $fechaDevolucion;
+            }
+            ?>
+            <a href="index.php?<?= htmlspecialchars(http_build_query($parametrosDetalle), ENT_QUOTES, 'UTF-8'); ?>"
                 class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl transition-colors shadow-sm">
                 Ver detalle
             </a>

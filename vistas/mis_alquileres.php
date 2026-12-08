@@ -5,6 +5,33 @@ Autenticacion::verify();
 //  ID del usuario en sesión y sus alquileres
 $idUsuario  = $_SESSION['loggedIn']['id'] ?? 0;
 $alquileres = Alquiler::get_x_usuario($idUsuario);
+$alquileresActivos = [];
+$historialAlquileres = [];
+
+foreach ($alquileres as $alquiler) {
+    if (in_array($alquiler->getEstado(), Alquiler::ESTADOS_ACTIVOS, true)) {
+        $alquileresActivos[] = $alquiler;
+    } else {
+        $historialAlquileres[] = $alquiler;
+    }
+}
+
+$seccionesAlquileres = [
+    [
+        'titulo' => 'Alquileres activos',
+        'descripcion' => 'Reservas pendientes o equipos en uso.',
+        'alquileres' => $alquileresActivos,
+        'estilo' => 'border-indigo-100 bg-indigo-50/50',
+        'contador' => 'bg-indigo-100 text-indigo-700',
+    ],
+    [
+        'titulo' => 'Historial de alquileres',
+        'descripcion' => 'Pedidos devueltos o cancelados.',
+        'alquileres' => $historialAlquileres,
+        'estilo' => 'border-slate-200 bg-slate-50/80',
+        'contador' => 'bg-slate-200/70 text-slate-600',
+    ],
+];
 ?>
 
 <div class="py-10 max-w-5xl mx-auto px-4 space-y-8">
@@ -38,77 +65,74 @@ $alquileres = Alquiler::get_x_usuario($idUsuario);
         </div>
 
     <?php else: ?>
-       <div class="space-y-6">
-    <?php foreach ($alquileres as $alquiler): ?>
-        <?php 
-        $items = Alquiler::get_detalle($alquiler->getId());
-        $atrasado = $alquiler->estaAtrasado();
-        ?>
-        
-        <article class="bg-white/90 backdrop-blur-md rounded-3xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-all">
-            
-            <div class="bg-slate-50/80 px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4">
-            
-                <div class="flex flex-wrap gap-4 text-sm text-slate-500 font-medium">
-                    <div>
-                        <span class="text-slate-400">Retiro:</span> 
-                        <strong class="text-slate-700"><?= date('d/m/Y', strtotime($alquiler->getFechaRetiro())); ?></strong>
-                    </div>
-                    <div>
-                        <span class="text-slate-400">Devolución:</span> 
-                        <strong class="text-slate-700"><?= date('d/m/Y', strtotime($alquiler->getFechaDevolucion())); ?></strong>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-3">
-                    <span class="text-xs font-bold text-slate-400">#<?= $alquiler->getId(); ?></span>
-                    
-             
-                    <span class="inline-block px-3 py-1 rounded-full text-xs font-bold <?= $alquiler->getEstadoColor(); ?>">
-                        <?= $alquiler->getEstadoTexto(); ?>
-                    </span>
-
-                    <?php if ($atrasado): ?>
-                        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700 animate-pulse">
-                           Devolución Atrasada
+        <?php foreach ($seccionesAlquileres as $seccion): ?>
+            <?php if (!empty($seccion['alquileres'])): ?>
+                <section class="space-y-4 rounded-3xl border p-5 <?= $seccion['estilo']; ?>">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-3">
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800"><?= $seccion['titulo']; ?></h3>
+                            <p class="mt-1 text-sm text-slate-500"><?= $seccion['descripcion']; ?></p>
+                        </div>
+                        <span class="rounded-xl px-4 py-2 text-sm font-bold <?= $seccion['contador']; ?>">
+                            Total: <?= count($seccion['alquileres']); ?>
                         </span>
-                    <?php endif; ?>
-                </div>
+                    </div>
+                    <div class="space-y-6">
+                        <?php foreach ($seccion['alquileres'] as $alquiler): ?>
+                            <?php $items = Alquiler::get_detalle($alquiler->getId()); ?>
 
-            </div>
+                            <article class="bg-white/90 backdrop-blur-md rounded-3xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-all">
+                                <div class="bg-slate-50/80 px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                                    <span class="text-xs font-bold text-slate-400">Pedido #<?= $alquiler->getId(); ?></span>
 
-                    <div class="p-6 space-y-4">
-                        <div class="divide-y divide-slate-100">
-                            <?php foreach ($items as $item): ?>
-                                <div class="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
                                     <div class="flex items-center gap-3">
-                                        <img src="assets/imagenes/<?= htmlspecialchars($item['imagen']); ?>" alt="<?= htmlspecialchars($item['nombre']); ?>" class="w-12 h-12 object-contain bg-slate-50 border border-slate-100 rounded-xl p-1">
-                                        <div>
-                                            <h4 class="font-bold text-slate-800 text-sm"><?= htmlspecialchars($item['nombre']); ?></h4>
-                                            <p class="text-xs text-slate-400">Cantidad: <strong><?= (int)$item['cantidad']; ?></strong></p>
+                                        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold <?= $alquiler->getEstadoColor(); ?>">
+                                            <?= $alquiler->getEstadoTexto(); ?>
+                                        </span>
+                                    </div>
+
+                                </div>
+
+                                <div class="p-6 space-y-4">
+                                    <div class="divide-y divide-slate-100">
+                                        <?php foreach ($items as $item): ?>
+                                            <div class="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
+                                                <div class="flex items-center gap-3">
+                                                    <img src="assets/imagenes/<?= htmlspecialchars($item['imagen']); ?>" alt="<?= htmlspecialchars($item['nombre']); ?>" class="w-12 h-12 object-contain bg-slate-50 border border-slate-100 rounded-xl p-1">
+                                                    <div>
+                                                        <h4 class="font-bold text-slate-800 text-sm"><?= htmlspecialchars($item['nombre']); ?></h4>
+                                                        <p class="text-xs text-slate-400">Cantidad: <strong><?= (int)$item['cantidad']; ?></strong></p>
+                                                        <p class="mt-1 text-xs text-slate-500">
+                                                            Retiro: <?= date('d/m/Y', strtotime($item['fecha_retiro'])); ?>
+                                                            <span class="text-slate-300">·</span>
+                                                            Devolución: <?= date('d/m/Y', strtotime($item['fecha_devolucion'])); ?>
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <span class="text-sm font-semibold text-indigo-600">
+                                                    $<?= number_format($item['precio'], 0, ',', '.'); ?>/día
+                                                </span>
+                                            </div>
+                                        <?php endforeach; ?>
+                                    </div>
+
+                                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                                        <span class="text-xs font-semibold text-slate-400">
+                                            Pedido el <?= date('d/m/Y', strtotime($alquiler->getFechaPedido())); ?>
+                                        </span>
+                                        <div class="text-right">
+                                            <span class="text-xs text-slate-400 block">Total del alquiler</span>
+                                            <span class="text-lg font-black text-slate-900">$<?= number_format($alquiler->getMontoTotal(), 0, ',', '.'); ?></span>
                                         </div>
                                     </div>
-                                    <span class="text-sm font-semibold text-indigo-600">
-                                        $<?= number_format($item['precio'], 0, ',', '.'); ?>/día
-                                    </span>
                                 </div>
-                            <?php endforeach; ?>
-                        </div>
 
-                        <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
-                            <span class="text-xs font-semibold text-slate-400">
-                                Pedido el <?= date('d/m/Y', strtotime($alquiler->getFechaPedido())); ?>
-                            </span>
-                            <div class="text-right">
-                                <span class="text-xs text-slate-400 block">Total del alquiler</span>
-                                <span class="text-lg font-black text-slate-900">$<?= number_format($alquiler->getMontoTotal(), 0, ',', '.'); ?></span>
-                            </div>
-                        </div>
+                            </article>
+                        <?php endforeach; ?>
                     </div>
-
-                </article>
-            <?php endforeach; ?>
-        </div>
+                </section>
+            <?php endif; ?>
+        <?php endforeach; ?>
     <?php endif; ?>
 
 </div>

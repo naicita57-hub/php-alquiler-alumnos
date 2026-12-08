@@ -62,6 +62,14 @@ $productos = Producto::catalogo_completo();
     
         <div class="order-1 lg:order-2 flex flex-col gap-6">
 
+            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-md">
+                <h2 class="text-xl font-bold text-slate-800 mb-2 pb-3 border-b border-slate-100">Administrar Alquileres</h2>
+                <p class="text-sm text-slate-500 mb-4">Revisá las reservas y el estado de los equipos.</p>
+                <a href="index.php?p=alquiler" class="block bg-pink-600 hover:bg-pink-700 text-white text-center font-semibold px-4 py-2.5 rounded-xl transition-colors">
+                    Ir a Alquileres
+                </a>
+            </div>
+
             <div class=" p-6 rounded-3xl border border-slate-200 shadow-md ">
                 <h2 class="text-xl font-bold text-slate-800 mb-2 pb-3 border-b border-slate-100">Carreras</h2>
                 <div class="flex flex-col gap-2 mt-4">

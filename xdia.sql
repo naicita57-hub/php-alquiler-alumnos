@@ -34,11 +34,10 @@ CREATE TABLE `alquiler` (
   `id_usuario` int(10) UNSIGNED NOT NULL,
   `fecha_retiro` date NOT NULL,
   `fecha_devolucion` date NOT NULL,
-  `fecha_devolucion_real` date DEFAULT NULL,
   `fecha_pedido` datetime NOT NULL DEFAULT current_timestamp(),
   `monto_total` decimal(10,2) UNSIGNED NOT NULL,
-  `recargo` decimal(10,2) UNSIGNED NOT NULL DEFAULT 0.00,
-  `estado` tinyint(3) UNSIGNED NOT NULL DEFAULT 0
+  `estado` tinyint(3) UNSIGNED NOT NULL DEFAULT 0,
+  `archivado` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -122,7 +121,9 @@ CREATE TABLE `detalle_alquiler` (
   `id_alquiler` int(10) UNSIGNED NOT NULL,
   `id_producto` int(10) UNSIGNED NOT NULL,
   `precio` decimal(10,2) NOT NULL,
-  `cantidad` tinyint(3) UNSIGNED NOT NULL
+  `cantidad` tinyint(3) UNSIGNED NOT NULL,
+  `fecha_retiro` date DEFAULT NULL,
+  `fecha_devolucion` date DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
