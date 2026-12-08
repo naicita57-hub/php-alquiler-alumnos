@@ -1,8 +1,6 @@
 <?php
 $consultas = Consulta::todasConsultas();
 ?>
-<?= ?>
-
 <section class="py-8">
 <div class="p-4 bg-gradient-to-b from-white to-indigo-50/60 rounded-3xl border border-slate-200 shadow-md">
     <div class="flex flex-wrap justify-between items-center gap-3 mb-4 pb-3 border-b border-slate-100">
@@ -74,8 +72,8 @@ $consultas = Consulta::todasConsultas();
                         <p class="line-clamp-2"><?= $item->getComentarioConsulta(); ?></p>
                     </td>
                     <td class="p-2 text-center whitespace-nowrap">
-                        <a href="index.php?p=editar_consulta&id=<?= $item->getIdConsulta(); ?>" class="mr-2 inline-block hover:scale-125 transition">✏️</a>
-                        <a href="index.php?p=borrar_consulta&id=<?= $item->getIdConsulta(); ?>" class="inline-block hover:scale-125 transition">🗑️</a>
+                        <a href="index.php?p=editar_consulta&id=<?= $item->getIdConsulta(); ?>" aria-label="Editar consulta ID <?= $item->getIdConsulta(); ?>" class="mr-2 inline-block hover:scale-125 transition"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></a>
+                        <a href="index.php?p=borrar_consulta&id=<?= $item->getIdConsulta(); ?>" aria-label="Eliminar consulta ID <?= $item->getIdConsulta(); ?>" class="inline-block hover:scale-125 transition"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></a>
                     </td>
                 </tr>
             <?php endforeach; ?>

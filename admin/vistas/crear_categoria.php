@@ -1,5 +1,6 @@
 <?php
 ?>
+<section>
 <div class="max-w-xl mx-auto bg-gradient-to-b from-white to-indigo-50/60 p-6 rounded-3xl border border-slate-200 shadow-md">
 
     <h2 class="text-xl font-bold text-slate-800 mb-4 pb-3 border-b border-slate-100">Agregar una nueva categoria</h2>
@@ -16,3 +17,4 @@
     </form>
 
 </div>
+</section>

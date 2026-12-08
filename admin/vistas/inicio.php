@@ -5,7 +5,7 @@ $productos = Producto::catalogo_completo();
 <section class="py-6">
 
     <div class="mb-8">
-        <h1 class="text-3xl font-bold text-slate-800">Panel de Administración</h1>
+        <h2 class="text-3xl font-bold text-slate-800">Panel de Administración</h2>
         <p class="text-slate-500 mt-1">Seleccioná una sección para gestionar las tablas del sistema.</p>
     </div>
 
@@ -16,7 +16,7 @@ $productos = Producto::catalogo_completo();
             <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
                 <h2 class="text-xl font-bold text-slate-800">Productos</h2>
                 <a href="index.php?p=crear_producto" class="bg-indigo-600 text-white font-semibold px-4 py-2 rounded-xl ">
-                    + Nuevo Producto
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i> Nuevo Producto
                 </a>
             </div>
 
@@ -48,8 +48,8 @@ $productos = Producto::catalogo_completo();
 
                 <td class="py-3 px-3 font-semibold text-slate-800">$<?= $item->getPrecio(); ?></td>
                 <td class="py-3 px-3 text-center whitespace-nowrap">
-                    <a href="index.php?p=editar_producto&id=<?= $item->getId(); ?>" class="mr-2 inline-bl">✏️</a>
-                    <a href="index.php?p=borrar_producto&id=<?= $item->getId(); ?>" class="inline-bl">🗑️</a>
+                    <a href="index.php?p=editar_producto&id=<?= $item->getId(); ?>" aria-label="Editar producto ID <?= $item->getId(); ?>" class="mr-2 inline-bl"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></a>
+                    <a href="index.php?p=borrar_producto&id=<?= $item->getId(); ?>" aria-label="Eliminar producto ID <?= $item->getId(); ?>" class="inline-bl"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></a>
                 </td>
             </tr> 
         <?php endforeach; ?>
@@ -74,7 +74,7 @@ $productos = Producto::catalogo_completo();
                 <h2 class="text-xl font-bold text-slate-800 mb-2 pb-3 border-b border-slate-100">Carreras</h2>
                 <div class="flex flex-col gap-2 mt-4">
                     <a href="index.php?p=carreras" class="bg-indigo-600 text-white text-center font-semibold px-4 py-2.5 rounded-xl ">Carreras</a>
-                    <a href="index.php?p=crear_carrera" class="bg-indigo-50 text-indigo-600 text-center font-semibold px-4 py-2.5 rounded-xl ">+ Nueva Carrera</a>
+                    <a href="index.php?p=crear_carrera" class="bg-indigo-50 text-indigo-600 text-center font-semibold px-4 py-2.5 rounded-xl"><i class="fa-solid fa-plus" aria-hidden="true"></i> Nueva Carrera</a>
                 </div>
             </div>
 
@@ -82,7 +82,7 @@ $productos = Producto::catalogo_completo();
                 <h2 class="text-xl font-bold text-slate-800 mb-2 pb-3 border-b border-slate-100">Categorías</h2>
                 <div class="flex flex-col gap-2 mt-4">
                     <a href="index.php?p=categorias" class="bg-indigo-600 text-white text-center font-semibold px-4 py-2.5 rounded-xl ">Ver categorías </a>
-                    <a href="index.php?p=crear_categoria" class="bg-indigo-50 text-indigo-600 text-center font-semibold px-4 py-2.5 rounded-xl h ">+ Nueva Categoría</a>
+                    <a href="index.php?p=crear_categoria" class="bg-indigo-50 text-indigo-600 text-center font-semibold px-4 py-2.5 rounded-xl h"><i class="fa-solid fa-plus" aria-hidden="true"></i> Nueva Categoría</a>
                 </div>
             </div>
             

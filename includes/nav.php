@@ -6,8 +6,7 @@ $usuarioData  = $_SESSION['loggedIn'] ?? null;
 $seccionesExcluidas = ['login', 'signup', 'logout', 'mis_alquileres', 'carrito'];
 ?>
 
-<nav class="nav-bar relative z-40  bg-white/90 backdrop-blur-md border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between transition-all">
-
+<nav aria-label="Navegación principal" class="nav-bar relative z-40  bg-white/90 backdrop-blur-md border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between transition-all">
     <h1 class="sr-only">Da Vinci x dia</h1>
 
    
@@ -22,9 +21,7 @@ $seccionesExcluidas = ['login', 'signup', 'logout', 'mis_alquileres', 'carrito']
             class="btn-abrir-carrito relative p-2 text-slate-600 hover:text-pink-600 focus:outline-none"
             aria-label="Abrir carrito"
         >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-            </svg>
+            <i class="fa-solid fa-cart-shopping text-xl" aria-hidden="true"></i>
             <?php if (class_exists('Carrito') && Carrito::cantidad_total() > 0): ?>
                 <span class="absolute -top-0.5 -right-0.5 bg-pink-600 text-white text-[10px] font-bold min-w-4 h-4 px-1 rounded-full flex items-center justify-center">
                     <?= Carrito::cantidad_total(); ?>
@@ -32,11 +29,7 @@ $seccionesExcluidas = ['login', 'signup', 'logout', 'mis_alquileres', 'carrito']
             <?php endif; ?>
         </button>
         <button id="menu-btn" class="p-2 text-slate-600 hover:text-slate-900 focus:outline-none" aria-label="Abrir menú">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
-                <path d="M4 5h16" />
-                <path d="M4 12h16" />
-                <path d="M4 19h16" />
-            </svg>
+            <i class="fa-solid fa-bars text-2xl" aria-hidden="true"></i>
         </button>
     </div>
 
@@ -70,16 +63,12 @@ $seccionesExcluidas = ['login', 'signup', 'logout', 'mis_alquileres', 'carrito']
             class="flex items-center justify-center gap-2 px-3 py-2 text-slate-700 hover:text-pink-600 font-bold transition-colors w-full md:w-auto rounded-lg hover:bg-slate-100 cursor-pointer"
         >
             <div class="w-7 h-7 bg-pink-100 text-pink-600 rounded-full flex items-center justify-center">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
+                <i class="fa-solid fa-user text-base" aria-hidden="true"></i>
             </div>
             
             <span><?= htmlspecialchars($usuarioData['nombre']); ?></span>
             
-            <svg id="userMenuArrow" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
+            <i id="userMenuArrow" class="fa-solid fa-chevron-down text-sm text-slate-400 transition-transform duration-200" aria-hidden="true"></i>
         </button>
 
         <div 
@@ -94,18 +83,14 @@ $seccionesExcluidas = ['login', 'signup', 'logout', 'mis_alquileres', 'carrito']
                 href="?p=mis_alquileres" 
                 class="flex items-center justify-center md:justify-start gap-2.5 px-3 py-2 text-xs text-slate-700 hover:bg-pink-50 hover:text-pink-600 rounded-xl transition-colors font-semibold"
             >
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-pink-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 002-2h2a2 2 0 002 2" />
-                </svg>
+                <i class="fa-solid fa-clipboard-list text-base text-pink-500" aria-hidden="true"></i>
                 Mis Alquileres
             </a>
             <a 
                 href="actions/logout_acc.php" 
                 class="flex items-center justify-center md:justify-start gap-2.5 px-3 py-2 text-xs text-red-600 hover:bg-red-50 rounded-xl transition-colors font-semibold"
             >
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
+                <i class="fa-solid fa-right-from-bracket text-base text-red-500" aria-hidden="true"></i>
                 Cerrar sesión
             </a>
         </div>
@@ -131,9 +116,7 @@ $seccionesExcluidas = ['login', 'signup', 'logout', 'mis_alquileres', 'carrito']
                 type="button" 
                 class="btn-abrir-carrito px-3 py-2 transition-all flex items-center justify-center gap-1.5 w-full md:w-auto cursor-pointer rounded-lg text-slate-700 hover:bg-slate-100 font-bold"
             >
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                </svg>
+                <i class="fa-solid fa-cart-shopping text-xl text-slate-600" aria-hidden="true"></i>
                 <span class="hidden md:inline">Carrito</span>
                 
                 <?php if (class_exists('Carrito') && Carrito::cantidad_total() > 0): ?>

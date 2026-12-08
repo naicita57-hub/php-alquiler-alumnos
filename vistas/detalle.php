@@ -23,7 +23,7 @@ $tieneFechasFiltradas  = !empty($fechaRetiroFiltro) && !empty($fechaDevolucionFi
 
     <a href="index.php?p=productos"
         class="hidden sm:inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-indigo-600 bg-white/70 backdrop-blur-md px-4 py-2 rounded-xl border border-slate-200/80 shadow-sm transition-all mb-6">
-        <span>←</span> Volver al catálogo
+        <i class="fa-solid fa-arrow-left text-sm" aria-hidden="true"></i> Volver al catálogo
     </a>
 
     <?php if ($producto != null): ?>
@@ -91,9 +91,7 @@ $tieneFechasFiltradas  = !empty($fechaRetiroFiltro) && !empty($fechaDevolucionFi
     id="btnAbrirDisponibilidad"
     class="w-full inline-flex items-center justify-center gap-2.5 bg-pink-600 hover:bg-pink-800 active:scale-[0.99] text-white font-bold text-sm px-6 py-4 rounded-2xl shadow-lg transition-all cursor-pointer"
 >
-    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 002-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-    </svg>
+    <i class="fa-solid fa-calendar-days text-xl text-white" aria-hidden="true"></i>
     <span>Consultar disponibilidad</span>
 </button>
 <?php if ($tieneFechasFiltradas): ?>
@@ -105,11 +103,9 @@ $tieneFechasFiltradas  = !empty($fechaRetiroFiltro) && !empty($fechaDevolucionFi
         
         <button 
             type="submit" 
-            class="w-full inline-flex items-center justify-center gap-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm px-6 py-3.5 rounded-2xl shadow-md transition-all cursor-pointer"
+            class="w-full inline-flex items-center justify-center gap-2.5 border-2 border-pink-600 bg-transparent text-pink-600 hover:bg-pink-600 hover:text-white active:scale-[0.99] font-bold text-sm px-6 py-3.5 rounded-2xl shadow-sm transition-all cursor-pointer"
         >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"></path>
-            </svg>
+            <i class="fa-solid fa-cart-plus text-xl" aria-hidden="true"></i>
             <span>Agregar al Carrito (<?= date('d/m', strtotime($fechaRetiroFiltro)); ?> al <?= date('d/m', strtotime($fechaDevolucionFiltro)); ?>)</span>
         </button>
     </form>
@@ -118,6 +114,11 @@ $tieneFechasFiltradas  = !empty($fechaRetiroFiltro) && !empty($fechaDevolucionFi
 <!-- 2. Modal calendario -->
 <div 
     id="modalDisponibilidad" 
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="titulo-modal-disponibilidad"
+    aria-hidden="true"
+    inert
     class="fixed inset-x-0 top-14 bottom-0 backdrop-blur-sm z-50 flex items-start justify-center p-2 sm:p-4 opacity-0 pointer-events-none transition-opacity duration-300">
     <div 
         id="modalContenido"
@@ -126,19 +127,21 @@ $tieneFechasFiltradas  = !empty($fechaRetiroFiltro) && !empty($fechaDevolucionFi
         
         <div class="flex items-center justify-between border-b border-slate-100 pb-4">
             <div>
-                <h3 class="text-base font-bold text-slate-900">Seleccioná tu período</h3>
+                <h3 id="titulo-modal-disponibilidad" class="text-base font-bold text-slate-900">Seleccioná tu período</h3>
                 <p class="text-xs text-slate-400 mt-0.5">1er clic: Retiro | 2do clic: Devolución</p>
             </div>
-            <button type="button" id="btnCerrarModal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold text-sm">✕</button>
+            <button type="button" id="btnCerrarModal" aria-label="Cerrar disponibilidad" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold text-sm">
+                <i class="fa-solid fa-xmark text-base" aria-hidden="true"></i>
+            </button>
         </div>
 
         <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-100">
             <div>
-                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Retiro</label>
+                <label for="calFechaRetiro" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Retiro</label>
                 <input type="date" id="calFechaRetiro" min="<?= date('Y-m-d'); ?>" value="<?= htmlspecialchars($fechaRetiroInicial, ENT_QUOTES, 'UTF-8'); ?>" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none">
             </div>
             <div>
-                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Devolución</label>
+                <label for="calFechaDevolucion" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Devolución</label>
                 <input type="date" id="calFechaDevolucion" min="<?= date('Y-m-d'); ?>" value="<?= htmlspecialchars($fechaDevolucionInicial, ENT_QUOTES, 'UTF-8'); ?>" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none">
             </div>
         </div>
@@ -187,7 +190,7 @@ $tieneFechasFiltradas  = !empty($fechaRetiroFiltro) && !empty($fechaDevolucionFi
         </article>
     <?php else: ?>
         <div class="bg-white/80 backdrop-blur-md rounded-3xl p-8 border border-slate-200/80 shadow-md text-center max-w-lg mx-auto py-12 space-y-4">
-            <img src="imagenes/warning.webp" alt="Warning símbolo" class="object-contain w-full h-20">
+            <i class="fa-solid fa-triangle-exclamation block h-20 text-5xl leading-[5rem] text-amber-500" aria-hidden="true"></i>
             <h2 class="text-2xl font-extrabold text-slate-800">Producto no encontrado</h2>
             <p class="text-slate-600 text-sm">El equipo que estás buscando no existe o fue retirado del catálogo.</p>
             <a href="index.php?p=productos"
@@ -217,6 +220,11 @@ document.addEventListener('DOMContentLoaded', () => {
     let fechaInicioSel   = inputRetiro.value;
     let fechaFinSel      = inputDevolucion.value;
     let pasoSeleccion    = 0; // 0: Listo para 1er clic (Inicio), 1: Esperando 2do clic (Fin)
+    const cerrarModal = () => {
+        modal?.classList.add('opacity-0', 'pointer-events-none');
+        modal?.setAttribute('inert', '');
+        modal?.setAttribute('aria-hidden', 'true');
+    };
 
     formAgregar?.addEventListener('submit', () => {
         fechaRetiroCarrito.value = inputRetiro.value;
@@ -226,10 +234,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // Modal Visibility
     btnAbrir?.addEventListener('click', () => {
         modal?.classList.remove('opacity-0', 'pointer-events-none');
+        modal?.removeAttribute('inert');
+        modal?.setAttribute('aria-hidden', 'false');
         cargarCalendario();
     });
-    btnCerrar?.addEventListener('click', () => modal?.classList.add('opacity-0', 'pointer-events-none'));
-    modal?.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('opacity-0', 'pointer-events-none'); });
+    btnCerrar?.addEventListener('click', cerrarModal);
+    modal?.addEventListener('click', (e) => { if (e.target === modal) cerrarModal(); });
 
     // Fetch Backend Data & Render
     async function cargarCalendario() {

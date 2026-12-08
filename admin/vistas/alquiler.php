@@ -41,7 +41,7 @@ echo Alerta::get_alertas();
                                     <?= htmlspecialchars($a->getNombreUsuario(), ENT_QUOTES, 'UTF-8'); ?>
                                     <span class="block lg:hidden text-xs font-normal text-slate-400">#<?= $a->getId(); ?></span>
                                     <span class="block md:hidden text-xs font-normal text-slate-400">
-                                        <?= date('d/m/Y', strtotime($a->getFechaRetiro())); ?> → <?= date('d/m/Y', strtotime($a->getFechaDevolucion())); ?>
+                                        <?= date('d/m/Y', strtotime($a->getFechaRetiro())); ?> <i class="fa-solid fa-arrow-right mx-1" aria-hidden="true"></i> <?= date('d/m/Y', strtotime($a->getFechaDevolucion())); ?>
                                     </span>
                                 </td>
                                 <td class="px-4 py-5 text-sm text-slate-500">
@@ -52,7 +52,7 @@ echo Alerta::get_alertas();
                                     </div>
                                 </td>
                                 <td class="hidden md:table-cell px-4 py-5 whitespace-nowrap text-sm text-slate-500">
-                                    <?= $a->getFechaRetiro(); ?> → <?= $a->getFechaDevolucion(); ?>
+                                    <?= $a->getFechaRetiro(); ?> <i class="fa-solid fa-arrow-right mx-1" aria-hidden="true"></i> <?= $a->getFechaDevolucion(); ?>
                                 </td>
                                 <td class="hidden md:table-cell px-4 py-5 whitespace-nowrap text-sm font-medium tabular-nums text-slate-600">
                                     $<?= number_format($a->getMontoTotal(), 0, ',', '.'); ?>
@@ -73,9 +73,7 @@ echo Alerta::get_alertas();
                                                     <option value="archivar">Archivar alquiler</option>
                                                 <?php endif; ?>
                                             </select>
-                                            <svg aria-hidden="true" class="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2" viewBox="0 0 20 20" fill="none">
-                                                <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                                            </svg>
+                                            <i class="fa-solid fa-chevron-down pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm" aria-hidden="true"></i>
                                         </div>
                                     </form>
                                 </td>
@@ -118,7 +116,7 @@ echo Alerta::get_alertas();
                                 <?= htmlspecialchars($a->getNombreUsuario(), ENT_QUOTES, 'UTF-8'); ?>
                                 <span class="block lg:hidden text-xs font-normal text-slate-400">#<?= $a->getId(); ?></span>
                                 <span class="block md:hidden text-xs font-normal text-slate-400">
-                                    <?= date('d/m/Y', strtotime($a->getFechaRetiro())); ?> → <?= date('d/m/Y', strtotime($a->getFechaDevolucion())); ?>
+                                    <?= date('d/m/Y', strtotime($a->getFechaRetiro())); ?> <i class="fa-solid fa-arrow-right mx-1" aria-hidden="true"></i> <?= date('d/m/Y', strtotime($a->getFechaDevolucion())); ?>
                                 </span>
                             </td>
                             <td class="max-w-[14rem] p-2 text-xs text-slate-500 md:max-w-[20rem]">
@@ -129,7 +127,7 @@ echo Alerta::get_alertas();
                                 </div>
                             </td>
                             <td class="hidden md:table-cell p-2 text-xs whitespace-nowrap">
-                                <?= $a->getFechaRetiro(); ?> → <?= $a->getFechaDevolucion(); ?>
+                                <?= $a->getFechaRetiro(); ?> <i class="fa-solid fa-arrow-right mx-1" aria-hidden="true"></i> <?= $a->getFechaDevolucion(); ?>
                             </td>
                             <td class="hidden md:table-cell p-2 whitespace-nowrap">
                                 $<?= number_format($a->getMontoTotal(), 0, ',', '.'); ?>

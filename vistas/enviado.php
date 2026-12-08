@@ -19,9 +19,9 @@
     <section class="relative z-10 py-6 max-w-2xl mx-auto">
         <div class="bg-white/80 backdrop-blur-md rounded-3xl p-6 md:p-8 border border-slate-200/80 shadow-sm flex flex-col hover:shadow-md transition-all">
             
-            <h2 class="text-lg font-bold text-slate-800 mb-4 border-b border-slate-200/80 pb-3">
+            <h3 class="text-lg font-bold text-slate-800 mb-4 border-b border-slate-200/80 pb-3">
                 Resumen de tu solicitud
-            </h2>
+            </h3>
 
             <div class="space-y-4 divide-y divide-slate-100/80">
                 <?php foreach ($datosRecibidos as $clave => $valor): ?>

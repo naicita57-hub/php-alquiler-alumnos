@@ -146,13 +146,13 @@ $usuario = $_SESSION['loggedIn'];
                 <button 
                     type="submit"
                     id="btnConfirmarAlquiler"
-                    class="w-full bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white font-semibold py-3.5 px-6 rounded-xl text-sm transition-all shadow-sm cursor-pointer"
+                    class="w-full bg-pink-600 hover:bg-pink-700 active:bg-pink-800 text-white font-semibold py-3.5 px-6 rounded-xl text-sm transition-all shadow-sm cursor-pointer"
                 >
                     Confirmar Alquiler
                 </button>
 
                 <a href="index.php?p=productos" class="block text-center text-xs font-medium text-slate-400 hover:text-slate-700 transition-colors">
-                    ← Volver al catálogo
+                    <i class="fa-solid fa-arrow-left text-sm" aria-hidden="true"></i> Volver al catálogo
                 </a>
 
             </div>
@@ -223,7 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 hayError = true;
                 inputD.classList.add('border-rose-500', 'ring-1', 'ring-rose-500');
                 if (elemSub) {
-                    elemSub.innerHTML = `<span class="text-rose-600 font-bold text-xs">⚠️ Máximo 15 días (${dias} d)</span>`;
+                    elemSub.innerHTML = `<span class="text-rose-600 font-bold text-xs"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Máximo 15 días (${dias} d)</span>`;
                 }
                 return;
             }

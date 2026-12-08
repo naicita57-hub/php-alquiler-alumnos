@@ -48,7 +48,7 @@ if(!is_null($carrera)){
     ?>
 <section class="py-8">
 <div class="max-w-xl mx-auto bg-gradient-to-b from-white to-indigo-50/60 p-6 rounded-3xl border border-slate-200 shadow-md text-center">
-    <h1 class="text-xl font-bold text-slate-800 mb-2">No encontramos la Carrera para editar</h1>
+    <h2 class="text-xl font-bold text-slate-800 mb-2">No encontramos la Carrera para editar</h2>
     <p class="text-slate-500">Volver a <a href="?p=carreras" class="text-indigo-600 font-semibold hover:underline">editar Carrera</a></p>
 </div>
 </section>

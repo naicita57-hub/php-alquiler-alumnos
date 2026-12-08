@@ -12,10 +12,13 @@ if (!in_array($seccion, $secciones_validas)) {
 require_once "includes/head.php";
 require_once "includes/header.php";
 ?>
-<div class="container mx-auto px-4 my-2">
+<div class="container mx-auto px-4 my-2 relative z-10">
     <?= Alerta::get_alertas(); ?>
 </div>
 <?php
 require_once "vistas/$seccion.php";
+?>
+</main>
+<?php
 require_once "includes/carrito_drawer.php";
 require_once "includes/footer.php";

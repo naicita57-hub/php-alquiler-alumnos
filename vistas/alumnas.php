@@ -30,7 +30,7 @@
                 <details class="group cursor-pointer">
                     <summary
                         class="list-none flex items-center justify-between font-bold text-slate-800 hover:text-indigo-600 transition-colors py-2 px-1 select-none border-t border-slate-100">
-                        <span class="text-lg ">Andrea Portillo</span>
+                        <span role="heading" aria-level="3" class="text-lg ">Andrea Portillo</span>
 
                         <span
                             class="bg-slate-100 text-slate-500 group-open:rotate-180 transition-transform p-1.5 rounded-full text-xs estrellita-drop">
@@ -73,7 +73,7 @@
            
             <details class="group cursor-pointer">
                 <summary class="list-none flex items-center justify-between font-bold text-slate-800 hover:text-purple-600 transition-colors py-2 px-1 select-none border-t border-slate-100">
-                    <span class="text-lg">Naiara Tymkiw</span>
+                    <span role="heading" aria-level="3" class="text-lg">Naiara Tymkiw</span>
                   
                     <span class="bg-slate-100 text-slate-500 group-open:rotate-180 transition-transform p-1.5 rounded-full text-xs estrellita-drop">
                         ✭

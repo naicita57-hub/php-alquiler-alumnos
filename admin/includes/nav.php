@@ -1,7 +1,6 @@
 
 
-<nav class="nav-bar relative z-10 bg-white/90 backdrop-blur-md border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between transition-all">
-    
+<nav aria-label="Navegación principal" class="nav-bar relative z-10 bg-white/90 backdrop-blur-md border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between transition-all">
     <h1 class="sr-only">Da Vinci x dia Admin</h1>
    
     <a href="index.php?p=inicio" class="flex items-center gap-2 hover:opacity-90 transition-opacity">
@@ -9,8 +8,8 @@
     </a>
 
     <!-- btn hamburgyesa-->
-    <button id="menu-btn" class="md:hidden p-2 text-slate-600 hover:text-slate-900 focus:outline-none">
-       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class=" w-6 h-6 lucide-menu preview-icon"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg>
+    <button type="button" id="menu-btn" aria-label="Abrir menú" class="md:hidden p-2 text-slate-600 hover:text-slate-900 focus:outline-none">
+       <i class="fa-solid fa-bars text-2xl" aria-hidden="true"></i>
     </button>
 
 

@@ -7,6 +7,11 @@
     
 }
 
+.fa-solid {
+    font-family: "Font Awesome 6 Free" !important;
+    font-weight: 900;
+}
+
 
 .bg-formas-container {
     position: relative !important;

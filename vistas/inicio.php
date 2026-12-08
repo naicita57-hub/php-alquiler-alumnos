@@ -41,7 +41,7 @@ $total = count($pasos);
 
     <div class="relative z-10 container mx-auto px-4 space-y-8 ">
 
-        <div class=" text-black rounded-3xl text-center p-6 md:p-12 flex flex-col items-center gap-4">
+        <section class="text-black rounded-3xl text-center p-6 md:p-12 flex flex-col items-center gap-4">
             <h2 class="text-3xl md:text-5xl font-extrabold leading-tight">Alquiler de Equipos para estudiantes</h2>
             <p class="text-slate-600 text-base md:text-lg max-w-2xl">Accedé a herramientas, accesorios y más de las
                 carreras disponibles en Da Vinci</p>
@@ -52,14 +52,14 @@ $total = count($pasos);
                     catálogo</a>
                 <a href="index.php?p=inicio#como-alquilar"
                     class="mt-4 inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl shadow transition-colors">¿Cómo se alquila?</a>
-            </div>
         </div>
+        </section>
     </div>
 
-    <div>
+    <section>
         <h2 class="text-2xl font-bold  text-center text-slate-800 mb-6 relative z-10"> Categorías por carrera</h2>
 
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6  md:mx-20">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6  md:mx-20">
         <?php foreach ($todasCarreras as $carrera):?>
             <article
                 class="bg-white/45 backdrop-blur-md p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
@@ -70,8 +70,8 @@ $total = count($pasos);
                     </a>
             </article>
         <?php endforeach; ?>
-        </section>
-    </div>
+        </div>
+    </section>
 
 </div>
 

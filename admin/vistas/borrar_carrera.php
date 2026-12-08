@@ -12,7 +12,7 @@ $carrera = Carrera::get_x_id($id);
 
     <div>
         <div class="mb-6">
-            <h3 class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Carrera a eliminar</h3>
+            <span class="block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Carrera a eliminar</span>
             <p class="w-full bg-white border border-rose-200 rounded-xl px-4 py-2.5 text-slate-800 font-semibold"><?= $carrera->getNombreCarrera(); ?></p>
         </div>
         <div class="flex items-center gap-3">

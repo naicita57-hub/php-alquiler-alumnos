@@ -13,4 +13,7 @@ if (!in_array($seccion, $secciones_validas)) {
 require_once "includes/head.php";
 require_once "includes/header.php";
 require_once "vistas/$seccion.php";
+?>
+</main>
+<?php
 require_once "includes/footer.php";

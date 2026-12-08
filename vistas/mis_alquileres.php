@@ -43,7 +43,7 @@ $seccionesAlquileres = [
             <p class="text-slate-500 text-sm mt-1">Revisá el estado de tus reservas y el historial de tus equipos.</p>
         </div>
         <a href="index.php?p=productos" class="inline-flex items-center gap-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 font-bold px-4 py-2 rounded-xl text-xs transition-colors">
-            + Nuevo Alquiler
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> Nuevo Alquiler
         </a>
     </div>
 
@@ -51,9 +51,7 @@ $seccionesAlquileres = [
     <?php if (empty($alquileres)): ?>
         <div class="bg-white rounded-3xl border border-slate-200 p-12 text-center max-w-md mx-auto space-y-4 shadow-sm">
             <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 002-2h2a2 2 0 002 2" />
-                </svg>
+                <i class="fa-solid fa-clipboard-list text-3xl" aria-hidden="true"></i>
             </div>
             <div>
                 <h3 class="font-bold text-slate-800 text-lg">Todavia no realizaste alquileres</h3>

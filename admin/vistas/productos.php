@@ -1,14 +1,12 @@
 <?php 
 $productos = Producto::catalogo_completo();
 ?>
-<?= ?>
-
 <section class="py-8">
 <div class="p-4 bg-gradient-to-b from-white to-indigo-50/60 rounded-3xl border border-slate-200 shadow-md">
     <div class="flex flex-wrap justify-between items-center gap-3 mb-4 pb-3 border-b border-slate-100">
         <h2 class="text-xl font-bold text-slate-800">Administración de Productos</h2>
         <a href="index.php?p=crear_producto" class="bg-indigo-600 text-white font-semibold px-4 py-2 rounded-xl hover:bg-indigo-700 transition">
-            + Crear Producto
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> Crear Producto
         </a>
     </div>
 
@@ -54,8 +52,8 @@ $productos = Producto::catalogo_completo();
                 <td class="p-2 font-semibold text-slate-800 whitespace-nowrap"><?= $item->getPrecio(); ?></td>
                 <td class="p-2 font-semibold text-slate-800 whitespace-nowrap"><?= $item->getStock(); ?></td>
                 <td class="p-2 text-center whitespace-nowrap">
-                    <a href="index.php?p=editar_producto&id=<?= $item->getId(); ?>" class="mr-2 inline-block hover:scale-125 transition">✏️</a>
-                    <a href="index.php?p=borrar_producto&id=<?= $item->getId(); ?>" class="inline-block hover:scale-125 transition">🗑️</a>
+                    <a href="index.php?p=editar_producto&id=<?= $item->getId(); ?>" aria-label="Editar producto ID <?= $item->getId(); ?>" class="mr-2 inline-block hover:scale-125 transition"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></a>
+                    <a href="index.php?p=borrar_producto&id=<?= $item->getId(); ?>" aria-label="Eliminar producto ID <?= $item->getId(); ?>" class="inline-block hover:scale-125 transition"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></a>
                 </td>
             </tr> 
         <?php endforeach; ?>

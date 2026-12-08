@@ -4,14 +4,13 @@ $nombre = new Categoria;
 
 $lista = $nombre->todasCategorias();
 ?>
-<?= ?>
 <section class="py-8">
 <div class="max-w-4xl mx-auto bg-gradient-to-b from-white to-indigo-50/60 p-6 rounded-3xl border border-slate-200 shadow-md">
 
     <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
         <h2 class="text-xl font-bold text-slate-800">Administración de Categorías</h2>
         <a href="?p=crear_categoria" class="bg-indigo-600 text-white font-semibold px-4 py-2 rounded-xl hover:bg-indigo-700 transition">
-            + Crear categoria
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> Crear categoria
         </a>
     </div>
 
@@ -33,8 +32,8 @@ $lista = $nombre->todasCategorias();
           <td class="py-3 px-3 text-slate-400"><?= $categoria->getIdCategoria();?></td>
           <td class="py-3 px-3 font-semibold text-slate-800"><?= $categoria->getNombreCategoria();?></td>
           <td class="py-3 px-3 text-center whitespace-nowrap">
-            <a href="?p=editar_categoria&id=<?= $categoria->getIdCategoria();?>" class="mr-2 inline-block hover:scale-125 transition">✏️</a>
-            <a href="?p=borrar_categoria&id=<?= $categoria->getIdCategoria();?>" class="inline-block hover:scale-125 transition">🗑️</a>
+            <a href="?p=editar_categoria&id=<?= $categoria->getIdCategoria();?>" aria-label="Editar categoría ID <?= $categoria->getIdCategoria(); ?>" class="mr-2 inline-block hover:scale-125 transition"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></a>
+            <a href="?p=borrar_categoria&id=<?= $categoria->getIdCategoria();?>" aria-label="Eliminar categoría ID <?= $categoria->getIdCategoria(); ?>" class="inline-block hover:scale-125 transition"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></a>
           </td>
         </tr> 
         <?php   

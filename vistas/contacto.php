@@ -51,9 +51,9 @@ if ($productoSeleccionado) {
                 <input type="hidden" name="id_producto" value="<?= (int)$id; ?>" />
             <?php endif; ?>
 
-            <h2 class="text-xl font-bold text-slate-800 border-b border-slate-200/80 pb-3 mb-2">
+            <h3 class="text-xl font-bold text-slate-800 border-b border-slate-200/80 pb-3 mb-2">
                 Pedinos la disponibilidad
-            </h2>
+            </h3>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div class="flex flex-col gap-1.5">

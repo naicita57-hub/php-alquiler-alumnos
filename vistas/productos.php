@@ -54,7 +54,7 @@ $productos = Producto::filtrar($productosBase, $categoriasSel, $carrerasSel);
     </div>
 
     <div class="relative z-10 items-center md:text-center text-center">
-        <h2 class="text-xl md:text-[40px] font-black text-slate-800">Catálogo de Insumos</h2>
+        <h2 id="titulo-catalogo" class="text-xl md:text-[40px] font-black text-slate-800">Catálogo de Insumos</h2>
         <p class="text-slate-500 text-sm md:text-[20px] mt-8 mb-8">Recordá que los precios son por día</p>
          <?php include "includes/filtros.php"; 
          ?>
@@ -71,12 +71,11 @@ $productos = Producto::filtrar($productosBase, $categoriasSel, $carrerasSel);
 
 
 
-    <section class="relative z-10 py-6 space-y-8 md:mx-20">
-        <article>
+    <section aria-labelledby="titulo-catalogo" class="relative z-10 py-6 space-y-8 md:mx-20">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 md:gap-4">
                 <?php if (!empty($productos)): ?>
           <?php foreach ($productos as $item): ?>
-    <div class="bg-white/80 backdrop-blur-md rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
+    <article class="bg-white/80 backdrop-blur-md rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
         <div class="flex-1 flex flex-col justify-between">
             <div>
                 <div class="bg-white aspect-square w-full rounded-2xl overflow-hidden mb-4 flex items-center justify-center p-2">
@@ -133,13 +132,12 @@ $productos = Producto::filtrar($productosBase, $categoriasSel, $carrerasSel);
                 Ver detalle
             </a>
         </div>
-    </div>
+    </article>
 <?php endforeach; ?>
                 <?php else: ?>
                     <p class="text-slate-500 text-center col-span-3">No hay productos disponibles en este momento.</p>
                 <?php endif; ?>
             </div>
-        </article>
     </section>
 
 

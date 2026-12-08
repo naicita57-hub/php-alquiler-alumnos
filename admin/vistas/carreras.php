@@ -4,14 +4,13 @@ $nombre = new Carrera;
 
 $lista = $nombre->todasCarreras();
 ?>
-<?= ?>
 <section class="py-8">
 <div class="max-w-4xl mx-auto bg-gradient-to-b from-white to-indigo-50/60 p-6 rounded-3xl border border-slate-200 shadow-md">
 
     <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
         <h2 class="text-xl font-bold text-slate-800">Administración de Carreras</h2>
         <a href="?p=crear_carrera" class="bg-indigo-600 text-white font-semibold px-4 py-2 rounded-xl hover:bg-indigo-700 transition">
-            + Crear carrera
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> Crear carrera
         </a>
     </div>
 
@@ -43,8 +42,8 @@ $lista = $nombre->todasCarreras();
           <td class="py-3 px-3 font-semibold text-slate-800"><?= $carrera->getNombreCarrera();?></td>
           
           <td class="py-3 px-3 text-center whitespace-nowrap">
-            <a href="?p=editar_carrera&id=<?= $carrera->getIdCarrera();?>" class="mr-2 inline-block hover:scale-125 transition">✏️</a>
-            <a href="?p=borrar_carrera&id=<?= $carrera->getIdCarrera();?>" class="inline-block hover:scale-125 transition">🗑️</a>
+            <a href="?p=editar_carrera&id=<?= $carrera->getIdCarrera();?>" aria-label="Editar carrera ID <?= $carrera->getIdCarrera(); ?>" class="mr-2 inline-block hover:scale-125 transition"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></a>
+            <a href="?p=borrar_carrera&id=<?= $carrera->getIdCarrera();?>" aria-label="Eliminar carrera ID <?= $carrera->getIdCarrera(); ?>" class="inline-block hover:scale-125 transition"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></a>
           </td>
         </tr> 
         <?php   
