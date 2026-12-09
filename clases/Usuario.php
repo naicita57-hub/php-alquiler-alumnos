@@ -48,6 +48,36 @@ class Usuario
         return $this->nivel;
     }
 
+    public static function todos(): array
+    {
+        $conexion = (new Conexion())->getDB();
+        $activos  = implode(',', Alquiler::ESTADOS_ACTIVOS);
+
+        $query = "SELECT u.id, u.nombre, u.apellido, u.email, u.id_nivel, n.nivel,
+                    (SELECT COUNT(*) FROM alquiler a
+                      WHERE a.id_usuario = u.id) AS total_alquileres,
+                    (SELECT COUNT(*) FROM alquiler a
+                      WHERE a.id_usuario = u.id AND a.estado IN ($activos)) AS alquileres_activos,
+                    (SELECT MAX(a.fecha_pedido) FROM alquiler a
+                      WHERE a.id_usuario = u.id) AS ultimo_pedido,
+                    (SELECT COUNT(DISTINCT d.id_alquiler)
+                       FROM detalle_alquiler d
+                       INNER JOIN alquiler a ON a.id = d.id_alquiler
+                      WHERE a.id_usuario = u.id
+                        AND a.estado = :en_uso
+                        AND d.fecha_retiro_real IS NOT NULL
+                        AND d.fecha_devolucion_real IS NULL
+                        AND d.fecha_devolucion < CURDATE()) AS con_atraso
+                  FROM usuarios AS u
+                  LEFT JOIN niveles AS n ON n.id = u.id_nivel
+                  ORDER BY u.apellido ASC, u.nombre ASC";
+
+        $PDOStatement = $conexion->prepare($query);
+        $PDOStatement->setFetchMode(PDO::FETCH_ASSOC);
+        $PDOStatement->execute(['en_uso' => Alquiler::EN_USO]);
+        return $PDOStatement->fetchAll();
+    }
+
     public static function get_x_email(string $email): ?Usuario
     {
         $conexion = (new Conexion())->getDB();
