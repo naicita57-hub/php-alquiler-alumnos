@@ -9,8 +9,14 @@ $devolucion = $_POST['fecha_devolucion'] ?? '';
 try {
     Carrito::add_item($id, $cantidad, $retiro, $devolucion);
     Alerta::add_alerta('success', 'Equipo agregado al carrito.');
+    $agregado = true;
 } catch (Exception $e) {
     Alerta::add_alerta('warning', $e->getMessage());
+    $agregado = false;
 }
-header('Location: ../index.php?p=detalle&id=' . $id . '&open_cart=1');
+$redirect = '../index.php?p=detalle&id=' . $id;
+if ($agregado) {
+    $redirect .= '&open_cart=1';
+}
+header('Location: ' . $redirect);
 exit;

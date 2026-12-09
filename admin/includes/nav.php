@@ -8,9 +8,9 @@
         <img src="../assets/imagenes/logo-davinci-alquiler.webp" alt="Logo Davinci Alquiler" class="h-8 w-auto object-contain">
     </a>
 
-    <!-- btn hamburgyesa-->
-    <button id="menu-btn" class="md:hidden p-2 text-slate-600 hover:text-slate-900 focus:outline-none">
-       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class=" w-6 h-6 lucide-menu preview-icon"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg>
+  
+  <button type="button" id="menu-btn" aria-label="Abrir menú" class="md:hidden p-2 text-slate-600 hover:text-slate-900 focus:outline-none">
+       <i class="fa-solid fa-bars text-2xl" aria-hidden="true"></i>
     </button>
 
 

@@ -221,9 +221,6 @@ class Producto
         $this->fecha_ingreso = $dato;
     }
 
-    //Para que aparezcan los productos
-
-
     public static function catalogo_completo(): array
     {
         $conexion = (new Conexion())->getDB();

@@ -18,10 +18,7 @@ class Carrera
     {
         return $this->imagen;
     }
-    /**
-     * 
-     * Obtiene todas las carrera de la base de datos
-     */
+
     public static function todasCarreras(): array
     {
         $conexion = (new Conexion())->getDB();
@@ -36,9 +33,6 @@ class Carrera
         return $lista;
     }
 
-    /**
-     * Inserta una nueva carrera en la base de datos
-     */
     public static function insert(string $nombre, string $imagen)
     {
         $conexion = (new Conexion())->getDB();
@@ -50,9 +44,6 @@ class Carrera
         ]);
     }
 
-    /**
-     * Obtiene una carrera por id
-     */
     public static function get_x_id(int $id): ?Carrera
     {
         $conexion = (new Conexion())->getDB();

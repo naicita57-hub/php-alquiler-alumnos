@@ -25,7 +25,7 @@ $disponibles = $producto
 
     <a href="index.php?p=productos"
         class="hidden sm:inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-indigo-600 bg-white/70 backdrop-blur-md px-4 py-2 rounded-xl border border-slate-200/80 shadow-sm transition-all mb-6">
-        <span>←</span> Volver al catálogo
+          <i class="fa-solid fa-arrow-left text-sm" aria-hidden="true"></i> Volver al catálogo
     </a>
 
     <?php if ($producto != null): ?>
@@ -91,9 +91,7 @@ $disponibles = $producto
                                 type="button"
                                 id="btnAbrirDisponibilidad"
                                 class="w-full inline-flex items-center justify-center gap-2.5 bg-pink-600 hover:bg-pink-800 active:scale-[0.99] text-white font-bold text-sm px-6 py-4 rounded-2xl shadow-lg transition-all cursor-pointer">
-                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 002-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                </svg>
+                                 <i class="fa-solid fa-calendar-days text-xl text-white" aria-hidden="true"></i>
                                 <span>Reservar</span>
                             </button>
                             <?php if ($tieneFechasFiltradas): ?>
@@ -103,13 +101,12 @@ $disponibles = $producto
                                     <input type="hidden" name="fecha_retiro" value="<?= ($fechaRetiroFiltro); ?>">
                                     <input type="hidden" name="fecha_devolucion" value="<?= ($fechaDevolucionFiltro); ?>">
 
-                                    <button
-                                        type="submit"
-                                        class="w-full inline-flex items-center justify-center gap-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm px-6 py-3.5 rounded-2xl shadow-md transition-all cursor-pointer">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"></path>
-                                        </svg>
-                                        <span>Agregar al Carrito (<?= date('d/m', strtotime($fechaRetiroFiltro)); ?> al <?= date('d/m', strtotime($fechaDevolucionFiltro)); ?>)</span>
+                                     <button 
+                                        type="submit" 
+                                        class="w-full inline-flex items-center justify-center gap-2.5 border-2 border-pink-600 bg-transparent text-pink-600 hover:bg-pink-600 hover:text-white active:scale-[0.99] font-bold text-sm px-6 py-3.5 rounded-2xl shadow-sm transition-all cursor-pointer"
+                                        >
+                                        <i class="fa-solid fa-cart-plus text-xl" aria-hidden="true"></i>
+                                    <span>Agregar al Carrito (<?= date('d/m', strtotime($fechaRetiroFiltro)); ?> al <?= date('d/m', strtotime($fechaDevolucionFiltro)); ?>)</span>
                                     </button>
                                 </form>
                             <?php endif; ?>
@@ -218,9 +215,8 @@ $disponibles = $producto
         let datosDias = {};
         let fechaInicioSel = inputRetiro.value;
         let fechaFinSel = inputDevolucion.value;
-        let pasoSeleccion = 0; // 0: Listo para 1er clic (Inicio), 1: Esperando 2do clic (Fin)
+        let pasoSeleccion = 0;
 
-        // Modal Visibility
         btnAbrir?.addEventListener('click', () => {
             modal?.classList.remove('opacity-0', 'pointer-events-none');
             cargarCalendario();
@@ -230,7 +226,6 @@ $disponibles = $producto
             if (e.target === modal) modal.classList.add('opacity-0', 'pointer-events-none');
         });
 
-        // Fetch Backend Data & Render
         async function cargarCalendario() {
             try {
                 const res = await fetch(`actions/check_disponibilidad.php?id_producto=${idProducto}`);
@@ -245,19 +240,16 @@ $disponibles = $producto
             }
         }
 
-        // Render Grid Days
         function renderizarGrilla() {
             grilla.innerHTML = '';
             const hoy = new Date();
             const primerDiaSemana = new Date(hoy.getFullYear(), hoy.getMonth(), 1).getDay();
 
-            // Relleno inicial de la semana (días vacíos previos)
             for (let i = 0; i < primerDiaSemana; i++) {
                 const v = document.createElement('div');
                 grilla.appendChild(v);
             }
 
-            // Renderizar los próximos 30 días
             Object.keys(datosDias).forEach(fechaStr => {
                 const info = datosDias[fechaStr];
                 const dObj = new Date(fechaStr + 'T00:00:00');
@@ -270,7 +262,6 @@ $disponibles = $producto
                 const esFin = fechaStr === fechaFinSel;
                 const esEnRango = fechaInicioSel && fechaFinSel && fechaStr > fechaInicioSel && fechaStr < fechaFinSel;
 
-                // Clases según estado
                 let cls = "p-2 rounded-xl text-xs font-bold border transition-all relative flex flex-col items-center justify-center h-10 ";
 
                 if (info.agotado) {
@@ -286,7 +277,6 @@ $disponibles = $producto
                 cell.className = cls;
                 cell.innerHTML = `<span>${numDia}</span>`;
 
-                // Lógica de Clics (Range Picker)
                 if (!info.agotado) {
                     cell.addEventListener('click', () => manejarClicDia(fechaStr));
                 }
@@ -295,20 +285,16 @@ $disponibles = $producto
             });
         }
 
-        // Lógica interactiva de Selección en 2 Clics
         function manejarClicDia(fechaStr) {
             if (pasoSeleccion === 0 || fechaStr < fechaInicioSel) {
-                // 1er Clic: Selecciona Inicio (Retiro)
                 fechaInicioSel = fechaStr;
                 fechaFinSel = '';
                 pasoSeleccion = 1;
             } else {
-                // 2do Clic: Selecciona Fin (Devolución)
                 fechaFinSel = fechaStr;
                 pasoSeleccion = 0;
             }
 
-            // Actualizar inputs visibles
             inputRetiro.value = fechaInicioSel;
             inputDevolucion.value = fechaFinSel || fechaInicioSel;
 
@@ -318,7 +304,6 @@ $disponibles = $producto
             validarRangoSeleccionado();
         }
 
-        // Validar el rango completo seleccionado
         async function validarRangoSeleccionado() {
             const r = inputRetiro.value;
             const d = inputDevolucion.value;
@@ -331,7 +316,6 @@ $disponibles = $producto
                 return;
             }
 
-            // Verificar si hay algún día agotado dentro del rango seleccionado
             let hayAgotadoEnRango = false;
             Object.keys(datosDias).forEach(f => {
                 if (f >= r && f <= d && datosDias[f].agotado) {
@@ -349,7 +333,6 @@ $disponibles = $producto
                 const data = await res.json();
 
                 if (data.success && data.rango) {
-                    // la ficha del producto muestra lo disponible en el período elegido
                     document.getElementById('disponiblesLabel').textContent = 'Disponibles en esas fechas';
                     document.getElementById('disponiblesNum').textContent = data.rango.disponibles;
                     const cant = document.getElementById('cantModal');

@@ -130,8 +130,6 @@ class Alquiler
         }
     }
 
-
-    /** Un alquiler. Si pasás $idUsuario, solo lo devuelve si es de ese usuario */
     public static function get_x_id(int $id, ?int $idUsuario = null): ?Alquiler
     {
         $conexion = (new Conexion())->getDB();
@@ -159,7 +157,7 @@ class Alquiler
                 AND d.fecha_devolucion_real IS NULL 
                 AND (
                       (d.fecha_retiro <= :devolucion AND d.fecha_devolucion >= :retiro)
-                      OR (a.estado = :en_uso AND d.fecha_devolucion < CURDATE())
+                      OR (a.estado = :en_uso AND d.fecha_retiro_real IS NOT NULL AND d.fecha_devolucion < CURDATE())
                 )";
         $PDOStatement = $conexion->prepare($query);
         $PDOStatement->execute([
@@ -211,7 +209,6 @@ class Alquiler
         ]);
     }
 
-    /** Alquileres de un usuario (para la vista "Mis alquileres") */
     public static function get_x_usuario(int $idUsuario): array
     {
         $conexion = (new Conexion())->getDB();
@@ -221,7 +218,6 @@ class Alquiler
         return $PDOStatement->fetchAll();
     }
 
-    /** Productos de un alquiler (para mostrar el detalle) */
     public static function get_detalle(int $idAlquiler): array
     {
         $conexion = (new Conexion())->getDB();
@@ -234,6 +230,7 @@ class Alquiler
                 d.precio,
                 d.fecha_retiro,
                 d.fecha_devolucion,
+                d.fecha_retiro_real,
                 d.fecha_devolucion_real,
                 p.nombre,
                 p.imagen
@@ -263,14 +260,92 @@ class Alquiler
             throw new Exception('Ese cambio de estado no está permitido.');
         }
 
-        if ($nuevo === self::DEVUELTO) {
-            $PDOStatement = $conexion->prepare("UPDATE alquiler
-                            SET estado = :estado, fecha_devolucion_real = CURDATE()
-                            WHERE id = :id");
-        } else {
-            $PDOStatement = $conexion->prepare("UPDATE alquiler SET estado = :estado WHERE id = :id");
+                $conexion->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+        try {
+            $conexion->beginTransaction();
+
+            if ($nuevo === self::DEVUELTO) {
+                $PDOStatement = $conexion->prepare("UPDATE alquiler
+                                SET estado = :estado, fecha_devolucion_real = CURDATE()
+                                WHERE id = :id");
+            } else {
+                $PDOStatement = $conexion->prepare("UPDATE alquiler SET estado = :estado WHERE id = :id");
+            }
+            $PDOStatement->execute(['estado' => $nuevo, 'id' => $idAlquiler]);
+
+            if ($nuevo === self::EN_USO) {
+                $PDOStatement = $conexion->prepare(
+                    "UPDATE detalle_alquiler
+                     SET fecha_retiro_real = CURDATE()
+                     WHERE id_alquiler = ? AND fecha_retiro_real IS NULL"
+                );
+                $PDOStatement->execute([$idAlquiler]);
+            }
+
+            $conexion->commit();
+        } catch (Throwable $e) {
+            if ($conexion->inTransaction()) {
+                $conexion->rollBack();
+            }
+            throw $e;
         }
-        $PDOStatement->execute(['estado' => $nuevo, 'id' => $idAlquiler]);
+    }
+
+    public static function retirar_detalle(int $idDetalle): void
+    {
+        $conexion = (new Conexion())->getDB();
+        $conexion->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+        try {
+            $conexion->beginTransaction();
+
+            $PDOStatement = $conexion->prepare(
+                "SELECT d.id, d.id_alquiler, d.fecha_retiro_real, a.estado
+             FROM detalle_alquiler d
+             INNER JOIN alquiler a ON a.id = d.id_alquiler
+             WHERE d.id = ?
+             FOR UPDATE"
+            );
+
+            $PDOStatement->execute([$idDetalle]);
+            $detalle = $PDOStatement->fetch(PDO::FETCH_ASSOC);
+
+            if (!$detalle) {
+                throw new Exception('El producto del alquiler no existe.');
+            }
+
+            $estado = (int) $detalle['estado'];
+
+            if (!in_array($estado, self::ESTADOS_ACTIVOS, true)) {
+                throw new Exception('Solo se pueden retirar productos de alquileres reservados o en uso.');
+            }
+
+            if ($detalle['fecha_retiro_real'] !== null) {
+                throw new Exception('Este producto ya fue retirado.');
+            }
+
+            $PDOStatement = $conexion->prepare(
+                "UPDATE detalle_alquiler
+             SET fecha_retiro_real = CURDATE()
+             WHERE id = ?"
+            );
+
+            $PDOStatement->execute([$idDetalle]);
+
+            if ($estado === self::RESERVADO) {
+                $PDOStatement = $conexion->prepare("UPDATE alquiler SET estado = ? WHERE id = ?");
+                $PDOStatement->execute([self::EN_USO, $detalle['id_alquiler']]);
+            }
+
+            $conexion->commit();
+        } catch (Throwable $e) {
+            if ($conexion->inTransaction()) {
+                $conexion->rollBack();
+            }
+
+            throw $e;
+        }
     }
 
     public static function devolver_detalle(int $idDetalle): void
@@ -281,9 +356,8 @@ class Alquiler
         try {
             $conexion->beginTransaction();
 
-            // Buscamos el detalle y bloqueamos el alquiler
             $PDOStatement = $conexion->prepare(
-                "SELECT d.id, d.id_alquiler, d.fecha_devolucion_real, a.estado
+                "SELECT d.id, d.id_alquiler, d.fecha_retiro_real, d.fecha_devolucion_real, a.estado
              FROM detalle_alquiler d
              INNER JOIN alquiler a ON a.id = d.id_alquiler
              WHERE d.id = ?
@@ -301,11 +375,14 @@ class Alquiler
                 throw new Exception('El alquiler todavía no está en uso.');
             }
 
+            if ($detalle['fecha_retiro_real'] === null) {
+                throw new Exception('Este producto todavía no fue retirado.');
+            }
+
             if ($detalle['fecha_devolucion_real'] !== null) {
                 throw new Exception('Este producto ya fue devuelto.');
             }
 
-            // Registramos la devolución de este producto
             $PDOStatement = $conexion->prepare(
                 "UPDATE detalle_alquiler
              SET fecha_devolucion_real = CURDATE()
@@ -314,7 +391,6 @@ class Alquiler
 
             $PDOStatement->execute([$idDetalle]);
 
-            // Comprobamos si quedan productos sin devolver
             $PDOStatement = $conexion->prepare(
                 "SELECT COUNT(*)
              FROM detalle_alquiler
@@ -325,7 +401,6 @@ class Alquiler
             $PDOStatement->execute([$detalle['id_alquiler']]);
             $pendientes = (int) $PDOStatement->fetchColumn();
 
-            // Si todos fueron devueltos, cerramos el alquiler
             if ($pendientes === 0) {
                 $PDOStatement = $conexion->prepare(
                     "UPDATE alquiler
@@ -353,8 +428,8 @@ class Alquiler
     {
         $conexion = (new Conexion())->getDB();
         $query = "SELECT p.id, p.nombre, p.stock,
-                COALESCE(SUM(CASE WHEN a.estado = :en_uso  THEN d.cantidad END), 0) AS en_uso,
-                COALESCE(SUM(CASE WHEN a.estado = :reserv  THEN d.cantidad END), 0) AS reservadas
+                COALESCE(SUM(CASE WHEN a.estado = :en_uso AND d.fecha_retiro_real IS NOT NULL THEN d.cantidad END), 0) AS en_uso,
+                COALESCE(SUM(CASE WHEN a.estado = :reserv OR (a.estado = :en_uso3 AND d.fecha_retiro_real IS NULL) THEN d.cantidad END), 0) AS reservadas
               FROM producto p
               LEFT JOIN detalle_alquiler d ON d.id_producto = p.id
                     AND d.fecha_devolucion_real IS NULL
@@ -367,6 +442,7 @@ class Alquiler
         $PDOStatement->execute([
             'en_uso' => self::EN_USO,
             'en_uso2' => self::EN_USO,
+            'en_uso3' => self::EN_USO,
             'reserv' => self::RESERVADO,
             'reserv2' => self::RESERVADO,
         ]);
@@ -377,12 +453,7 @@ class Alquiler
         }
         return $lista;
     }
-    /**
-     * Días de atraso:
-     *  - En uso: desde la fecha pactada hasta hoy (sigue creciendo)
-     *  - Devuelto: desde la fecha pactada hasta la devolución real (queda fijo)
-     * El día de la fecha de devolución todavía es a tiempo.
-     */
+
     public function diasAtraso(): int
     {
         if ((int) $this->estado === self::EN_USO) {
@@ -396,10 +467,7 @@ class Alquiler
         $limite = new DateTime($this->fecha_devolucion);
         return $hasta > $limite ? (int) $limite->diff($hasta)->days : 0;
     }
-    /**
-     * Unidades libres de TODOS los productos para un período.
-     * Devuelve [id_producto => libres]. Una sola consulta para todo el catálogo.
-     */
+
     public static function libres_x_producto(string $retiro, string $devolucion): array
     {
         $conexion = (new Conexion())->getDB();
@@ -416,19 +484,16 @@ class Alquiler
                   AND d.fecha_devolucion_real IS NULL 
                     AND (
                           (d.fecha_retiro <= :dev AND d.fecha_devolucion >= :ret)
-                          OR (a.estado = :en_uso AND d.fecha_devolucion < CURDATE())
+                          OR (a.estado = :en_uso AND d.fecha_retiro_real IS NOT NULL AND d.fecha_devolucion < CURDATE())
                     )
               ) r ON r.id_producto = p.id
               GROUP BY p.id, p.stock";
 
         $PDOStatement = $conexion->prepare($query);
         $PDOStatement->execute(['dev' => $devolucion, 'ret' => $retiro, 'en_uso' => self::EN_USO]);
-        return $PDOStatement->fetchAll(PDO::FETCH_KEY_PAIR);   // [id => libres]
+        return $PDOStatement->fetchAll(PDO::FETCH_KEY_PAIR);
     }
 
-    /**
-     * Unidades libres de UN producto en un período (si no se pasan fechas: hoy).
-     */
     public static function disponibles(int $idProducto, ?string $retiro = null, ?string $devolucion = null): int
     {
         $producto = Producto::get_x_id($idProducto);

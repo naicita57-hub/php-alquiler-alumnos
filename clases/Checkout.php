@@ -40,17 +40,14 @@ class Checkout
             $totalGeneral = 0;
             $lineas = [];
 
-            // recorriendo a cada uno 
             foreach ($items as $idProducto => $item) {
                 $cant = is_array($item) ? (int)$item['cantidad'] : (int)$item;
                 
-                // Leer las fechas desde el form 
                 $retiro     = $fechasPorProducto[$idProducto]['retiro'] ?? '';
                 $devolucion = $fechasPorProducto[$idProducto]['devolucion'] ?? '';
 
                 $dias = self::calcular_dias($retiro, $devolucion);
 
-                // Bloqueo de concurrencia FOR UPDATE
                 $PDOStatement = $conexion->prepare("SELECT nombre, precio, stock FROM producto WHERE id = ? FOR UPDATE");
                 $PDOStatement->execute([$idProducto]);
                 $p = $PDOStatement->fetch(PDO::FETCH_ASSOC);
@@ -59,7 +56,6 @@ class Checkout
                     throw new Exception('Uno de los equipos del carrito ya no existe.');
                 }
 
-                // validacion EXACTLY por las fechas y la cantidad disponible
                 $libres = (int)$p['stock'] - Alquiler::unidades_reservadas($conexion, (int)$idProducto, $retiro, $devolucion);
                 if ($cant > $libres) {
                     throw new Exception("No hay stock disponible de \"{$p['nombre']}\" para el período {$retiro} al {$devolucion} (quedan " . max($libres, 0) . ").");
@@ -77,7 +73,6 @@ class Checkout
                 ];
             }
 
-            // rango del pedido 
             $minRetiro = min(array_column($lineas, 'retiro'));
             $maxDevol  = max(array_column($lineas, 'devolucion'));
 

@@ -1,5 +1,4 @@
 <?php
-// includes/carrito_contenido.php
 $lineas   = Carrito::detalle();
 $total = Carrito::total();
 $hayItems = !empty($lineas);
@@ -8,9 +7,7 @@ $hayItems = !empty($lineas);
 <?php if (!$hayItems): ?>
     <div class="h-full flex flex-col items-center justify-center text-center p-6 space-y-4">
         <div class="w-16 h-16 bg-indigo-50 text-indigo-500 rounded-full flex items-center justify-center">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z" />
-            </svg>
+               <i class="fa-solid fa-cart-shopping text-3xl" aria-hidden="true"></i>
         </div>
         <div>
             <h4 class="font-bold text-slate-700">El carrito está vacío</h4>
@@ -35,9 +32,7 @@ $hayItems = !empty($lineas);
                 </div>
 
                 <button type="submit" formaction="actions/remove_item_acc.php" name="id_producto" value="<?= $p->getId(); ?>" class="btn-quitar-item p-2 text-slate-300 hover:text-red-500 rounded-lg cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
+                   <i class="fa-solid fa-trash-can text-base" aria-hidden="true"></i>
                 </button>
             </div>
         <?php endforeach; ?>

@@ -12,10 +12,8 @@ $usuario = $_SESSION['loggedIn'];
 
     <form action="actions/checkout_acc.php" method="POST" class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
 
-        <!-- equipos con su respectivas fechasss -->
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-8">
 
-            <!-- Solicitante -->
             <div class="space-y-3">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">1. Solicitante</h3>
                 <div class="bg-slate-50/70 border border-slate-100 rounded-xl p-4 flex justify-between items-center gap-2">
@@ -29,7 +27,6 @@ $usuario = $_SESSION['loggedIn'];
                 </div>
             </div>
 
-            <!-- equipos por item -->
             <article class="space-y-4 pt-2">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">2. Fechas por Equipo</h3>
 
@@ -108,7 +105,6 @@ $usuario = $_SESSION['loggedIn'];
 
         </div>
 
-        <!-- resumen -->
         <div class="lg:col-span-5">
             <div class="bg-slate-50/80 border border-slate-200/90 rounded-2xl p-7 space-y-6 sticky top-24">
 
@@ -129,15 +125,16 @@ $usuario = $_SESSION['loggedIn'];
                     </div>
                 </div>
 
-                <button
+                    <button 
                     type="submit"
                     id="btnConfirmarAlquiler"
-                    class="w-full bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white font-semibold py-3.5 px-6 rounded-xl text-sm transition-all shadow-sm cursor-pointer">
+                    class="w-full bg-pink-600 hover:bg-pink-700 active:bg-pink-800 text-white font-semibold py-3.5 px-6 rounded-xl text-sm transition-all shadow-sm cursor-pointer"
+                >
                     Confirmar Alquiler
                 </button>
 
                 <a href="index.php?p=productos" class="block text-center text-xs font-medium text-slate-400 hover:text-slate-700 transition-colors">
-                    ← Volver al catálogo
+                     <i class="fa-solid fa-arrow-left text-sm" aria-hidden="true"></i> Volver al catálogo
                 </a>
 
             </div>
@@ -166,7 +163,6 @@ $usuario = $_SESSION['loggedIn'];
 
                 if (!inputD) return;
 
-                // limpiar 
                 inputR.classList.remove('border-rose-500', 'ring-1', 'ring-rose-500');
                 inputD.classList.remove('border-rose-500', 'ring-1', 'ring-rose-500');
 
@@ -175,8 +171,6 @@ $usuario = $_SESSION['loggedIn'];
                 const hoy = new Date();
                 hoy.setHours(0, 0, 0, 0);
 
-
-                // antes al dia de hoy
                 if (f1 < hoy) {
                     hayError = true;
                     inputR.classList.add('border-rose-500', 'ring-1', 'ring-rose-500');
@@ -186,7 +180,6 @@ $usuario = $_SESSION['loggedIn'];
                     return;
                 }
 
-                // fecha devolucion no puede ser igual o anterior q la de retiro 
                 if (f2 < f1) {
                     hayError = true;
                     inputD.classList.add('border-rose-500', 'ring-1', 'ring-rose-500');
@@ -199,21 +192,18 @@ $usuario = $_SESSION['loggedIn'];
                     return;
                 }
 
-                // calculo de los dias
                 const diffTime = Math.abs(f2 - f1);
                 const dias = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
 
-                // si excede 15 dias 
                 if (dias > 15) {
                     hayError = true;
                     inputD.classList.add('border-rose-500', 'ring-1', 'ring-rose-500');
                     if (elemSub) {
-                        elemSub.innerHTML = `<span class="text-rose-600 font-bold text-xs">⚠️ Máximo 15 días (${dias} d)</span>`;
+                        elemSub.innerHTML = `<span class="text-rose-600 font-bold text-xs"> Máximo 15 días (${dias} d)</span>`;
                     }
                     return;
                 }
 
-                // si todo okay 
                 const subtotal = precio * cantidad * dias;
                 totalGeneral += subtotal;
 
@@ -222,13 +212,11 @@ $usuario = $_SESSION['loggedIn'];
                 }
             });
 
-            // 2. Actualizamos el total general acumulado
             const elemTotal = document.getElementById('montoTotalCheckout');
             if (elemTotal) {
                 elemTotal.textContent = `$${totalGeneral.toLocaleString('es-AR')}`;
             }
 
-            // 3. Habilitamos o deshabilitamos el botón de confirmación
             if (btnSubmit) {
                 if (hayError) {
                     btnSubmit.disabled = true;
@@ -240,12 +228,10 @@ $usuario = $_SESSION['loggedIn'];
             }
         }
 
-        // Escuchamos cambios en cualquier input de fecha
         document.querySelectorAll('.input-fecha-retiro, .input-fecha-devolucion').forEach(inp => {
             inp.addEventListener('change', recalcularTodo);
         });
 
-        // Ejecución inicial al cargar la pantalla
         recalcularTodo();
     });
 </script>

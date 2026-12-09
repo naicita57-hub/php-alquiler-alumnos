@@ -6,13 +6,12 @@ class Carrito
         return $_SESSION['carrito'] ?? [];
     }
 
-    /** Agrega un producto con su período. Si ya estaba, reemplaza cantidad y fechas. */
     public static function add_item(int $id, int $cantidad, string $retiro, string $devolucion): void
     {
         if (!Producto::get_x_id($id) || $cantidad < 1) {
             throw new Exception('El equipo no existe.');
         }
-        Checkout::calcular_dias($retiro, $devolucion);   // valida formato, no pasado y máximo de días
+        Checkout::calcular_dias($retiro, $devolucion);
 
         $libres = Alquiler::disponibles($id, $retiro, $devolucion);
         if ($libres < 1) {
@@ -36,14 +35,12 @@ class Carrito
         $_SESSION['carrito'][$id]['fecha_devolucion'] = $devolucion;
     }
 
-    /** Guarda las fechas del formulario del checkout (fechas[id][retiro|devolucion]); ignora las inválidas. */
     public static function aplicar_fechas(array $fechas): void
     {
         foreach ($fechas as $id => $f) {
             try {
                 self::cambiar_fechas((int) $id, $f['retiro'] ?? '', $f['devolucion'] ?? '');
             } catch (Exception $e) {
-                // fecha inválida: queda la que ya tenía
             }
         }
     }

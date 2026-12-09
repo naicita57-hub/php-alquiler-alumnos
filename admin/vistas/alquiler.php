@@ -34,7 +34,6 @@ $productos  = Alquiler::estado_productos();
 
                     <article class="bg-white/90 backdrop-blur-md rounded-3xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-all">
 
-                        <!-- Cabecera: alumno, fechas y estado -->
                         <div class="bg-slate-50/80 px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4">
                             <div class="flex flex-wrap gap-x-6 gap-y-1 text-sm text-slate-500 font-medium">
                                 <div>
@@ -42,12 +41,8 @@ $productos  = Alquiler::estado_productos();
                                     <strong class="text-slate-700"><?= htmlspecialchars($a->getNombreUsuario()); ?></strong>
                                 </div>
                                 <div>
-                                    <span class="text-slate-400">Retiro:</span>
-                                    <strong class="text-slate-700"><?= date('d/m/Y', strtotime($a->getFechaRetiro())); ?></strong>
-                                </div>
-                                <div>
-                                    <span class="text-slate-400">Devolución:</span>
-                                    <strong class="text-slate-700"><?= date('d/m/Y', strtotime($a->getFechaDevolucion())); ?></strong>
+                                    <span class="text-slate-400">Pedido realizado:</span>
+                                    <strong class="text-slate-700"><?= date('d/m/Y H:i', strtotime($a->getFechaPedido())); ?></strong>
                                 </div>
                             </div>
 
@@ -71,7 +66,6 @@ $productos  = Alquiler::estado_productos();
                             </div>
                         </div>
 
-                        <!-- Productos del alquiler -->
                         <div class="p-6 space-y-4">
                             <div class="divide-y divide-slate-100">
                                 <?php foreach ($items as $item): ?>
@@ -84,8 +78,11 @@ $productos  = Alquiler::estado_productos();
                                                 <h4 class="font-bold text-slate-800 text-sm"><?= htmlspecialchars($item['nombre']); ?></h4>
                                                 <p class="text-xs text-slate-400">
                                                     Cantidad: <strong><?= (int) $item['cantidad']; ?></strong> ·
-                                                    <?= date('d/m', strtotime($item['fecha_retiro'])); ?> → <?= date('d/m', strtotime($item['fecha_devolucion'])); ?> ·
                                                     $<?= number_format($item['precio'], 0, ',', '.'); ?>/día
+                                                </p>
+                                                <p class="text-xs text-slate-400 mt-0.5">
+                                                    Retiro: <strong class="text-slate-700"><?= date('d/m/Y', strtotime($item['fecha_retiro'])); ?></strong> ·
+                                                    Devolución: <strong class="text-slate-700"><?= date('d/m/Y', strtotime($item['fecha_devolucion'])); ?></strong>
                                                 </p>
                                             </div>
                                         </div>
@@ -95,38 +92,54 @@ $productos  = Alquiler::estado_productos();
                                                 <span class="text-xs font-semibold text-emerald-600">
                                                     ✓ Devuelto <?= date('d/m', strtotime($item['fecha_devolucion_real'])); ?>
                                                 </span>
-                                            <?php elseif ($a->getEstado() === Alquiler::EN_USO): ?>
-                                                <?php if ($item['fecha_devolucion'] < date('Y-m-d')): ?>
-                                                    <span class="text-xs font-semibold text-rose-600">Vencido</span>
+                                            <?php elseif ($item['fecha_retiro_real'] === null): ?>
+                                                <?php if (in_array($a->getEstado(), Alquiler::ESTADOS_ACTIVOS, true)): ?>
+                                                    <form action="actions/retirar_detalle_acc.php" method="post" class="inline">
+                                                        <input type="hidden" name="id_detalle" value="<?= (int) $item['id']; ?>">
+                                                        <button type="submit" class="text-xs font-bold px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer">
+                                                            Retirado
+                                                        </button>
+                                                    </form>
                                                 <?php endif; ?>
-                                                <form action="actions/devolver_detalle_acc.php" method="post" class="inline">
-                                                    <input type="hidden" name="id_detalle" value="<?= (int) $item['id']; ?>">
-                                                    <button type="submit" class="text-xs font-bold px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">
-                                                        Devolver
-                                                    </button>
-                                                </form>
+                                            <?php else: ?>
+                                                <span class="text-xs font-semibold text-indigo-600">
+                                                    ✓ Retirado <?= date('d/m', strtotime($item['fecha_retiro_real'])); ?>
+                                                </span>
+                                                <?php if ($a->getEstado() === Alquiler::EN_USO): ?>
+                                                    <?php if ($item['fecha_devolucion'] < date('Y-m-d')): ?>
+                                                        <span class="text-xs font-semibold text-rose-600">Vencido</span>
+                                                    <?php endif; ?>
+                                                    <form action="actions/devolver_detalle_acc.php" method="post" class="inline">
+                                                        <input type="hidden" name="id_detalle" value="<?= (int) $item['id']; ?>">
+                                                        <button type="submit" class="text-xs font-bold px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">
+                                                            Devuelto
+                                                        </button>
+                                                    </form>
+                                                <?php endif; ?>
                                             <?php endif; ?>
                                         </div>
                                     </div>
                                 <?php endforeach; ?>
                             </div>
 
-                            <!-- Pie: fecha de pedido, acciones y total -->
                             <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
-                                <span class="text-xs font-semibold text-slate-400">
-                                    Reservado el <?= date('d/m/Y H:i', strtotime($a->getFechaPedido())); ?>
-                                </span>
+                                <div class="text-left">
+                                    <span class="text-xs text-slate-400 block">Importe</span>
+                                    <span class="text-lg font-black text-slate-900">$<?= number_format($a->getMontoTotal(), 0, ',', '.'); ?></span>
+                                </div>
 
-                                <div class="flex flex-wrap items-center gap-2">
+                                <div class="flex flex-wrap items-center justify-end gap-3">
                                     <?php foreach ($a->transiciones_posibles() as $nuevo):
+                                        if ($nuevo === Alquiler::DEVUELTO) {
+                                            continue;
+                                        }
                                         $esCancelar = ($nuevo === Alquiler::CANCELADO);
                                     ?>
-                                        <form action="actions/editar_estado_acc.php" method="post" class="inline"
-                                            <?= $esCancelar ? 'onsubmit="return confirm(\'¿Cancelar este alquiler?\');"' : ''; ?>>
+                                        <form action="actions/editar_estado_acc.php" method="post" class="inline">
                                             <input type="hidden" name="id" value="<?= $a->getId(); ?>">
                                             <input type="hidden" name="estado" value="<?= $nuevo; ?>">
                                             <button type="submit"
-                                                class="text-xs font-bold px-3 py-1.5 rounded-lg text-white cursor-pointer
+                                                class="min-h-11 text-sm font-bold px-5 py-2.5 rounded-xl text-white cursor-pointer shadow-sm transition-colors
                                                 <?= $esCancelar ? 'bg-rose-500 hover:bg-rose-600' : 'bg-indigo-600 hover:bg-indigo-700'; ?>">
                                                 <?= Alquiler::ACCIONES[$nuevo]; ?>
                                             </button>
@@ -136,16 +149,11 @@ $productos  = Alquiler::estado_productos();
                                     <?php if ($a->getEstado() === Alquiler::DEVUELTO && $titulo === 'Alquileres activos'): ?>
                                         <form action="actions/archivar_alquiler_acc.php" method="post" class="inline">
                                             <input type="hidden" name="id" value="<?= $a->getId(); ?>">
-                                            <button type="submit" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 cursor-pointer">
+                                            <button type="submit" class="min-h-11 text-sm font-bold px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 cursor-pointer shadow-sm transition-colors">
                                                 Archivar
                                             </button>
                                         </form>
                                     <?php endif; ?>
-                                </div>
-
-                                <div class="text-right">
-                                    <span class="text-xs text-slate-400 block">Importe</span>
-                                    <span class="text-lg font-black text-slate-900">$<?= number_format($a->getMontoTotal(), 0, ',', '.'); ?></span>
                                 </div>
                             </div>
                         </div>

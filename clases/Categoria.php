@@ -14,9 +14,6 @@ class Categoria
         return $this->nombre;
     }
 
-    /**
-     * Obtiene todas las categorias de la base de datos
-     */
     public static function todasCategorias(): array
     {
         $conexion = (new Conexion())->getDB();
@@ -30,9 +27,7 @@ class Categoria
 
         return $lista;
     }
-    /**
-     * Inserta una nueva categoria en la base de datos
-     */
+
     public static function insert(string $nombre)
     {
         $conexion = (new Conexion())->getDB();
@@ -43,10 +38,6 @@ class Categoria
         ]);
     }
 
-    /**
-     * Obtiene una categoria por id
-     * 
-     */
     public static function get_x_id(int $id): ?Categoria
     {
         $conexion = (new Conexion())->getDB();
@@ -60,9 +51,7 @@ class Categoria
 
         return !empty($resultado) ? $resultado : null;
     }
-    /**
-     * Edita una instancia de categotia
-     */
+
     public function edit(string $nombre)
     {
         $conexion = (new Conexion())->getDB();
@@ -72,13 +61,9 @@ class Categoria
         $PDOStatement->execute([
             "nombre"   => $nombre,
             "id"            => $this->id
-            // "id"            => $id
         ]);
     }
 
-    /**
-     * Borra una instancia de categoria
-     */
     public function delete()
     {
         $conexion = (new Conexion())->getDB();

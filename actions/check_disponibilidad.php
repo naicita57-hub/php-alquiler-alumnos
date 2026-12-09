@@ -44,7 +44,6 @@ try {
 
     $mapaOcupacion = [];
     foreach ($reservas as $res) {
-        // En uso y vencido: la unidad sigue afuera, ocupa todos los días hasta que vuelva
         $vencido = (int) $res['estado'] === Alquiler::EN_USO && $res['fecha_devolucion'] < $hoy;
         $cur = new DateTime($vencido ? $hoy : max($res['fecha_retiro'], $hoy));
         $end = new DateTime($vencido ? $limite30 : min($res['fecha_devolucion'], $limite30));

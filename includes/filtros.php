@@ -13,9 +13,7 @@ $pillBase  = 'inline-block px-4 py-2 rounded-full text-sm font-bold cursor-point
         type="button"
         id="btnToggleFiltros"
         class="bg-white/90 backdrop-blur-md border border-slate-200 shadow-sm hover:shadow-md text-slate-700 font-bold px-6 py-2.5 rounded-full text-sm transition-all flex items-center gap-2 cursor-pointer">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18M6 12h12M10 20h4" />
-        </svg>
+        <i class="fa-solid fa-filter text-base text-indigo-600" aria-hidden="true"></i>
         <span>Filtrar Disponibilidad</span>
         <?php if ($hayFiltro): ?>
             <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
@@ -31,7 +29,6 @@ $pillBase  = 'inline-block px-4 py-2 rounded-full text-sm font-bold cursor-point
         <input type="hidden" name="p" value="productos">
         <input type="hidden" name="aplicar_filtros" value="1">
 
-        <!-- 1. Fechas  -->
         <fieldset class="bg-indigo-50/50 p-4 rounded-2xl border border-indigo-100">
             <legend class="text-xs font-bold uppercase text-indigo-600 px-2 mb-1">1. Período de Alquiler *</legend>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -54,7 +51,6 @@ $pillBase  = 'inline-block px-4 py-2 rounded-full text-sm font-bold cursor-point
             </div>
         </fieldset>
 
-        <!-- Categorías -->
         <fieldset>
             <legend class="text-xs font-bold uppercase text-slate-400 mb-3">2. Categorías (Podés elegir varias)</legend>
             <div class="flex flex-wrap gap-2">
@@ -69,7 +65,6 @@ $pillBase  = 'inline-block px-4 py-2 rounded-full text-sm font-bold cursor-point
             </div>
         </fieldset>
 
-        <!--  Carreras -->
         <fieldset>
             <legend class="text-xs font-bold uppercase text-slate-400 mb-3">3. Carreras (Podés elegir varias)</legend>
             <div class="flex flex-wrap gap-2">

@@ -4,10 +4,8 @@ require_once "clases/Alquiler.php";
 $todasCategorias = Categoria::todasCategorias();
 $todasCarreras   = Carrera::todasCarreras();
 
-
 $fechaRetiro     = $_GET['fecha_retiro'] ?? null;
 $fechaDevolucion = $_GET['fecha_devolucion'] ?? null;
-
 
 $categoriasSel = [];
 foreach ($todasCategorias as $cat) {
@@ -26,7 +24,6 @@ foreach ($todasCarreras as $car) {
 $formatoOk = static fn($f) => is_string($f) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $f);
 $hayFechas = $formatoOk($fechaRetiro) && $formatoOk($fechaDevolucion) && $fechaDevolucion >= $fechaRetiro;
 
-// Unidades libres de cada producto (en el período filtrado, o para hoy)
 $libres = Alquiler::libres_x_producto(
     $hayFechas ? $fechaRetiro : date('Y-m-d'),
     $hayFechas ? $fechaDevolucion : date('Y-m-d')
@@ -34,7 +31,6 @@ $libres = Alquiler::libres_x_producto(
 
 $productosBase = Producto::catalogo_completo();
 if ($hayFechas) {
-    // con fechas elegidas, solo quedan los que tienen al menos una unidad libre
     $productosBase = array_values(array_filter(
         $productosBase,
         static fn($p) => ($libres[$p->getId()] ?? 0) > 0

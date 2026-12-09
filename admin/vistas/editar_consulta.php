@@ -22,8 +22,7 @@ $productos = Producto::catalogo_completo();
                 </p>
             </div>
             <a href="index.php?p=consultas"
-                class="text-sm font-semibold text-slate-600 hover:text-indigo-600 transition">
-                ← Volver a consultas
+                class="text-sm font-semibold text-slate-600 hover:text-indigo-600 transition"> <i class="fa-solid fa-arrow-left text-sm" aria-hidden="true"></i> Volver a consultas
             </a>
         </div>
 

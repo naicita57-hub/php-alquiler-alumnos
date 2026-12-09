@@ -48,9 +48,6 @@ class Usuario
         return $this->nivel;
     }
 
-    /**
-     * Busca un usuario (con su nivel) por email
-     */
     public static function get_x_email(string $email): ?Usuario
     {
         $conexion = (new Conexion())->getDB();
@@ -64,9 +61,6 @@ class Usuario
         return $resultado ?: null;
     }
 
-    /**
-     * Registra un usuario público (nivel "usuario"). La clave ya viene hasheada.
-     */
     public static function insert(string $nombre, string $apellido, string $email, string $claveHash): void
     {
         $conexion = (new Conexion())->getDB();

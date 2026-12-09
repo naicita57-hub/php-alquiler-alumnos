@@ -4,7 +4,7 @@ class Motivo
     private $id;
     private $nombre;
 
-    // GETTERS //
+    // GETTERS
 
     /**
      * Obtiene la id de Motivo

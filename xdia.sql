@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 07, 2026 at 11:13 PM
+-- Generation Time: Dec 09, 2026 at 02:21 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -37,16 +37,9 @@ CREATE TABLE `alquiler` (
   `fecha_devolucion_real` date DEFAULT NULL,
   `fecha_pedido` datetime NOT NULL DEFAULT current_timestamp(),
   `monto_total` decimal(10,2) UNSIGNED NOT NULL,
-  `estado` tinyint(3) UNSIGNED NOT NULL DEFAULT 1
+  `estado` tinyint(3) UNSIGNED NOT NULL DEFAULT 1,
+  `archivado` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `alquiler`
---
-
-INSERT INTO `alquiler` (`id`, `id_usuario`, `fecha_retiro`, `fecha_devolucion`, `fecha_devolucion_real`, `fecha_pedido`, `monto_total`, `estado`) VALUES
-(3, 1, '2026-12-07', '2026-12-15', NULL, '2026-12-07 18:28:02', 112500.00, 1),
-(4, 1, '2026-12-07', '2026-12-28', NULL, '2026-12-07 19:10:37', 248200.00, 1);
 
 -- --------------------------------------------------------
 
@@ -132,17 +125,9 @@ CREATE TABLE `detalle_alquiler` (
   `cantidad` tinyint(3) UNSIGNED NOT NULL,
   `fecha_retiro` date NOT NULL,
   `fecha_devolucion` date NOT NULL,
+  `fecha_retiro_real` date DEFAULT NULL,
   `fecha_devolucion_real` date DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `detalle_alquiler`
---
-
-INSERT INTO `detalle_alquiler` (`id`, `id_alquiler`, `id_producto`, `precio`, `cantidad`, `fecha_retiro`, `fecha_devolucion`, `fecha_devolucion_real`) VALUES
-(4, 3, 1, 12500.00, 1, '2026-12-07', '2026-12-15', NULL),
-(5, 4, 2, 9800.00, 1, '2026-12-07', '2026-12-15', NULL),
-(6, 4, 12, 20000.00, 1, '2026-12-21', '2026-12-28', NULL);
 
 -- --------------------------------------------------------
 
@@ -463,7 +448,7 @@ ALTER TABLE `usuario_x_carrera`
 -- AUTO_INCREMENT for table `alquiler`
 --
 ALTER TABLE `alquiler`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `carreras`
@@ -487,7 +472,7 @@ ALTER TABLE `consultas`
 -- AUTO_INCREMENT for table `detalle_alquiler`
 --
 ALTER TABLE `detalle_alquiler`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- AUTO_INCREMENT for table `motivo`

@@ -1,9 +1,6 @@
 <?php
 class Autenticacion
 {
-    /**
-     * Intenta iniciar sesión. Devuelve el nivel ('admin' | 'usuario') o null si falla.
-     */
     public static function log_in(string $email, string $password): ?string
     {
         $usuario = Usuario::get_x_email($email);
@@ -42,10 +39,6 @@ class Autenticacion
         return self::logueado() && $_SESSION['loggedIn']['nivel'] === 'admin';
     }
 
-    /**
-     * Corta la ejecución y redirige si no es admin.
-     * $redirect es relativo al archivo que lo llama.
-     */
     public static function verify_admin(string $redirect = 'index.php?p=login'): void
     {
         if (!self::es_admin()) {
@@ -55,9 +48,6 @@ class Autenticacion
         }
     }
 
-    /**
-     * Para páginas públicas que exijan estar logueado (cualquier nivel).
-     */
     public static function verify(string $redirect = 'index.php?p=login'): void
     {
         if (!self::logueado()) {
